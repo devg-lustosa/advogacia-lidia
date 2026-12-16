@@ -70,7 +70,7 @@ const areas = [
     itens: ['Verbas rescisórias e horas extras', 'Acidente e doença do trabalho', 'Carteira não assinada e vínculo'],
   },
   {
-    nome: 'Cível',
+    nome: 'Civil',
     Icone: IconeContrato,
     frase: 'Contratos, dívidas e danos resolvidos com orientação clara antes de cada passo.',
     itens: ['Contratos e cobranças', 'Indenização por danos morais e materiais', 'Consumidor e questões de família'],
