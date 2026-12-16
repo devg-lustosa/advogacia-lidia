@@ -1,0 +1,9 @@
+node_modules
+dist
+.taste-skill
+
+# config local do editor/agente
+.claude/
+
+# imagem de referência usada só no planejamento, não faz parte do site
+public/img/referencia-banner.png
