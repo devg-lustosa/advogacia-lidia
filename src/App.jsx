@@ -2,6 +2,7 @@ import Hero from './components/Hero.jsx'
 import SecaoTempo from './components/SecaoTempo.jsx'
 import SecaoPorQue from './components/SecaoPorQue.jsx'
 import FolhasViajantes from './components/FolhasViajantes.jsx'
+import SecaoAreas from './components/SecaoAreas.jsx'
 
 export default function App() {
   return (
@@ -13,6 +14,8 @@ export default function App() {
         <SecaoPorQue />
         <FolhasViajantes />
       </div>
+      {/* Fora da camada das folhas: elas param na seção 3 */}
+      <SecaoAreas />
     </main>
   )
 }
