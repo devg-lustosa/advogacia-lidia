@@ -3,8 +3,16 @@ import useRevelar from '../hooks/useRevelar.js'
 import { whatsappLink } from '../data/contato.js'
 import { IconeWhatsApp } from './Icones.jsx'
 
-// O rei de xadrez sobe devagar e cresce um pouco enquanto a seção atravessa a tela
-function useParallaxXadrez(secaoRef, imgRef) {
+// Degradês que apagam as bordas da foto da estátua (esquerda, baixo e topo) e a mesa embaixo
+const MASCARA_OBJETO = [
+  'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.3) 18%, #000 40%)',
+  // a mesa ocupa o terço de baixo da foto: some toda; a base da estátua sai do escuro
+  'linear-gradient(to top, transparent 0%, transparent 14%, rgba(0,0,0,0.4) 34%, #000 54%)',
+  'linear-gradient(to bottom, transparent 0%, #000 14%)',
+].join(', ')
+
+// O objeto da borda (estátua da Têmis) sobe devagar e cresce um pouco enquanto a seção atravessa a tela
+function useParallaxObjeto(secaoRef, imgRef) {
   useEffect(() => {
     const secao = secaoRef.current
     const img = imgRef.current
@@ -17,7 +25,7 @@ function useParallaxXadrez(secaoRef, imgRef) {
       const r = secao.getBoundingClientRect()
       const alvo = Math.max(-1, Math.min(1, (window.innerHeight / 2 - (r.top + r.height / 2)) / window.innerHeight))
       atual += (alvo - atual) * 0.08 // segue o scroll com suavidade
-      img.style.transform = `translate3d(0, ${(-atual * 70 * forca).toFixed(1)}px, 0) scale(${(1.04 + atual * 0.03 * forca).toFixed(4)})`
+      img.style.transform = `translate3d(0, ${(-atual * 45 * forca).toFixed(1)}px, 0) scale(${(1.04 + atual * 0.03 * forca).toFixed(4)})`
       if (ativo) quadro = requestAnimationFrame(passo)
     }
 
@@ -57,8 +65,8 @@ const motivos = [
 
 export default function SecaoPorQue() {
   const [ref, visivel] = useRevelar(0.25)
-  const xadrezRef = useRef(null)
-  useParallaxXadrez(ref, xadrezRef)
+  const objetoRef = useRef(null)
+  useParallaxObjeto(ref, objetoRef)
 
   return (
     <section
@@ -73,28 +81,32 @@ export default function SecaoPorQue() {
         className="pointer-events-none absolute inset-y-0 right-0 -z-10 hidden w-[45%] bg-[radial-gradient(55%_50%_at_75%_55%,rgba(201,163,91,0.28),transparent_70%)] lg:block"
       />
 
-      {/* Rei de xadrez na borda direita (desktop). Foto: Javier Ortiz / Unsplash (Licença Unsplash).
-          O fundo preto da foto some no preto da seção (mix-blend lighten) e ela desliza com o scroll. */}
-      <div aria-hidden="true" className="absolute inset-y-0 -right-[2%] z-0 hidden w-[24%] xl:block">
+      {/* Estátua da Têmis (balança e espada) na borda direita (telas a partir de 1400px).
+          Foto: Katrin Bolovtsova / Pexels (Licença Pexels), recortada na estátua.
+          O fundo escuro some no preto da seção (mix-blend lighten); a mesa embaixo se desfaz
+          na máscara e a estátua desliza com o scroll. */}
+      <div aria-hidden="true" className="absolute inset-y-0 right-0 z-0 hidden w-[24%] min-[1400px]:block">
         <img
-          ref={xadrezRef}
-          src="/img/xadrez-rei.jpg"
+          ref={objetoRef}
+          src="/img/temis-estatua.jpg"
           alt=""
-          width="1000"
-          height="1500"
+          width="620"
+          height="1060"
           loading="lazy"
-          className="xadrez-revela absolute bottom-[-4%] right-[-48%] h-[100%] w-auto 2xl:right-[-38%] 2xl:h-[104%] max-w-none mix-blend-lighten will-change-transform"
+          className="objeto-revela absolute bottom-[8%] right-[-16%] h-[80%] w-auto max-w-none mix-blend-lighten will-change-transform"
           style={{
-            filter: 'sepia(0.35) saturate(1.3) brightness(0.92) contrast(1.05)',
-            WebkitMaskImage: 'linear-gradient(to right, transparent 0%, #000 28%), linear-gradient(to top, transparent 0%, #000 22%)',
+            // contraste alto empurra o fundo da foto pro preto; brilho compensa a estátua
+            filter: 'sepia(0.3) saturate(1.25) brightness(1.12) contrast(1.3)',
+            // degradê nas quatro bordas: a foto nasce do escuro, sem linha de corte
+            WebkitMaskImage: MASCARA_OBJETO,
             WebkitMaskComposite: 'source-in',
-            maskImage: 'linear-gradient(to right, transparent 0%, #000 28%), linear-gradient(to top, transparent 0%, #000 22%)',
+            maskImage: MASCARA_OBJETO,
             maskComposite: 'intersect',
           }}
         />
       </div>
 
-      <div className="wrap relative z-10 grid items-center gap-12 lg:grid-cols-[0.95fr_1fr] lg:gap-14 xl:pr-[14%] 2xl:pr-[12%]">
+      <div className="wrap relative z-10 grid items-center gap-12 lg:grid-cols-[0.95fr_1fr] lg:gap-14 min-[1400px]:pr-[14%] 2xl:pr-[12%]">
         {/* Foto da advogada inteira, em moldura dourada fina (filete + moldura deslocada atrás) */}
         <div className="foto-revela group relative mx-auto w-full max-w-[21rem] sm:max-w-[23rem] lg:mx-0 lg:ml-auto lg:w-auto lg:max-w-none">
           <div
@@ -117,7 +129,7 @@ export default function SecaoPorQue() {
         </div>
 
         {/* Texto */}
-        <div className="max-w-[34rem] xl:max-w-[31rem] 2xl:max-w-[34rem]">
+        <div className="max-w-[34rem] min-[1400px]:max-w-[31rem] 2xl:max-w-[34rem]">
           <h2
             id="por-que-titulo"
             className="revelar-item font-serif text-[2.3rem] font-medium leading-[1.08] text-paper sm:text-[2.8rem] lg:text-[3.1rem]"
