@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import useRevelar from '../hooks/useRevelar.js'
 import { whatsappLink } from '../data/contato.js'
+import { img } from '../data/img.js'
 import { IconeWhatsApp } from './Icones.jsx'
 
 // Degradês que apagam as bordas da foto da estátua (esquerda, baixo e topo) e a mesa embaixo
@@ -88,7 +89,7 @@ export default function SecaoPorQue() {
       <div aria-hidden="true" className="absolute inset-y-0 right-0 z-0 hidden w-[24%] min-[1400px]:block">
         <img
           ref={objetoRef}
-          src="/img/temis-estatua.jpg"
+          src={img('temis-estatua.jpg')}
           alt=""
           width="620"
           height="1060"
@@ -116,7 +117,7 @@ export default function SecaoPorQue() {
           <div className="relative rounded-[20px] border border-gold/55 bg-ink-soft p-[7px] shadow-[0_30px_60px_-25px_rgba(0,0,0,0.9),0_0_40px_-10px_rgba(201,163,91,0.25)]">
             <div className="aspect-[9/16] overflow-hidden rounded-[14px] lg:h-[min(76svh,46rem)]">
               <img
-                src="/img/lidia-delegacia.webp"
+                src={img('lidia-delegacia.webp')}
                 alt="Dra. Lídia Sousa Pires em frente à Delegacia de Polícia Civil de Redenção"
                 width="720"
                 height="1280"

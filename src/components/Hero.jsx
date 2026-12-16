@@ -1,5 +1,6 @@
 import { IconeGlobo, IconeLocal, IconeWhatsApp } from './Icones.jsx'
 import { contato, whatsappLink } from '../data/contato.js'
+import { img } from '../data/img.js'
 
 const atraso = (ms) => ({ '--d': `${ms}ms` })
 
@@ -14,7 +15,7 @@ export default function Hero() {
           overflow-hidden: o zoom de entrada (scale 1.05) fica dentro do bloco, sob os degradês */}
       <div className="absolute inset-x-0 top-0 -z-10 overflow-hidden h-[60svh] sm:h-[70svh] lg:inset-y-0 lg:left-auto lg:h-full lg:w-[58%]">
         <img
-          src="/img/lidia-escritorio.webp"
+          src={img('lidia-escritorio.webp')}
           alt="Dra. Lídia Sousa Pires em seu escritório"
           width="720"
           height="1280"
@@ -45,7 +46,7 @@ export default function Hero() {
           <div className="enter flex items-center gap-4" style={atraso(100)}>
             {/* Têmis do cartão de visita da cliente (recortada da prévia do .cdr; trocar por PNG/SVG em alta quando houver) */}
             <img
-              src="/img/temis-logo.png"
+              src={img('temis-logo.png')}
               alt=""
               width="156"
               height="205"
