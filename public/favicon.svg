@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Favicon: balança da Justiça dourada sobre preto (as cores do site).
+       Traço grosso de propósito, para continuar legível a 16 px na aba. -->
+  <defs>
+    <!-- userSpaceOnUse: com a medida padrão, linha reta (caixa de largura zero) não desenha -->
+    <linearGradient id="ouro" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="56" y2="56">
+      <stop offset="0" stop-color="#f3dca6" />
+      <stop offset="0.5" stop-color="#c9a35b" />
+      <stop offset="1" stop-color="#a8813e" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0b0b0c" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#c9a35b" stroke-opacity="0.45" stroke-width="1.5" />
+  <g fill="none" stroke="url(#ouro)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- haste, travessão e base -->
+    <path d="M32 12v36" />
+    <path d="M15 19h34" />
+    <path d="M22 50h20" />
+    <!-- cordas -->
+    <path d="M17 20 11 34M17 20l6 14" />
+    <path d="M47 20l-6 14M47 20l6 14" />
+  </g>
+  <g fill="url(#ouro)">
+    <!-- pratos -->
+    <path d="M9 34h16a8 8 0 0 1-16 0Z" />
+    <path d="M39 34h16a8 8 0 0 1-16 0Z" />
+    <circle cx="32" cy="12" r="3.2" />
+  </g>
+</svg>

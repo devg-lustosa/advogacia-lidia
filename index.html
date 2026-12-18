@@ -3,19 +3,111 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dra. Lídia Sousa Pires · Advocacia em Redenção – PA</title>
+
+    <!--
+      ENDEREÇO DO SITE: https://devg-lustosa.github.io/advogacia-lidia/
+      Quando houver domínio próprio, trocar esse endereço aqui (canonical, og:url, og:image,
+      dados estruturados), em public/robots.txt e em public/sitemap.xml.
+    -->
+
+    <!-- Busca no Google: o título e a descrição são o que aparece no resultado -->
+    <title>Advogada em Redenção – PA | Dra. Lídia Sousa Pires · OAB/PA 41.278</title>
     <meta
       name="description"
-      content="Advocacia criminal, previdenciária, trabalhista e civil, e assessoria em licitações. Escritório no centro de Redenção – PA e atendimento on-line para todo o Brasil. OAB/PA 41.278."
+      content="Dra. Lídia Sousa Pires, advogada em Redenção – PA: direito criminal, previdenciário (INSS), trabalhista e civil, e assessoria em licitações. Escritório no centro e atendimento on-line em todo o Brasil."
     />
+    <meta name="author" content="Dra. Lídia Sousa Pires" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://devg-lustosa.github.io/advogacia-lidia/" />
+    <meta name="geo.region" content="BR-PA" />
+    <meta name="geo.placename" content="Redenção" />
+    <meta name="geo.position" content="-8.03140926361084;-50.02804946899414" />
+    <meta name="ICBM" content="-8.03140926361084, -50.02804946899414" />
+
+    <!-- Ícones (favicon na aba, tela inicial do celular) -->
+    <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="%BASE_URL%favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
+    <link rel="manifest" href="%BASE_URL%site.webmanifest" />
     <meta name="theme-color" content="#0b0b0c" />
-    <meta property="og:title" content="Dra. Lídia Sousa Pires · Advocacia" />
+
+    <!-- Prévia do link no WhatsApp, Instagram, Facebook (exige endereço completo) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Dra. Lídia Sousa Pires · Advocacia" />
+    <meta property="og:title" content="Dra. Lídia Sousa Pires · Advogada em Redenção – PA" />
     <meta
       property="og:description"
-      content="Criminal, previdenciário, trabalhista, civil e licitações. Redenção – PA e on-line para todo o Brasil."
+      content="Criminal, previdenciário, trabalhista, civil e licitações. Escritório em Redenção – PA e atendimento on-line em todo o Brasil."
     />
-    <!-- prévia no WhatsApp/redes exige endereço completo; trocar se o site mudar de domínio -->
-    <meta property="og:image" content="https://devg-lustosa.github.io/advogacia-lidia/img/lidia-escritorio.webp" />
+    <meta property="og:url" content="https://devg-lustosa.github.io/advogacia-lidia/" />
+    <meta property="og:image" content="https://devg-lustosa.github.io/advogacia-lidia/og-imagem.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Dra. Lídia Sousa Pires, advogada, OAB/PA 41.278" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Dados estruturados: dizem ao Google que é um escritório de advocacia, onde fica,
+         como contatar e em que áreas atua (ajuda nas buscas locais e no Google Maps).
+         Sem horário de funcionamento: ainda não informado pela Dra. Lídia. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Attorney",
+        "@id": "https://devg-lustosa.github.io/advogacia-lidia/#escritorio",
+        "name": "Dra. Lídia Sousa Pires · Advocacia",
+        "alternateName": ["Lídia Sousa Pires Advogada", "Dra. Lídia Sousa", "Advogada Lídia Sousa"],
+        "description": "Advogada em Redenção – PA. Direito criminal, previdenciário, trabalhista e civil, e assessoria em licitações. Atendimento presencial em Redenção e on-line em todo o Brasil.",
+        "url": "https://devg-lustosa.github.io/advogacia-lidia/",
+        "image": "https://devg-lustosa.github.io/advogacia-lidia/og-imagem.jpg",
+        "logo": "https://devg-lustosa.github.io/advogacia-lidia/icon-512.png",
+        "telephone": "+55 94 99179-1744",
+        "email": "dralidiasousa41278@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Rua Gerudes, 21, Centro",
+          "addressLocality": "Redenção",
+          "addressRegion": "PA",
+          "postalCode": "68550-000",
+          "addressCountry": "BR"
+        },
+        "geo": { "@type": "GeoCoordinates", "latitude": -8.03140926361084, "longitude": -50.02804946899414 },
+        "hasMap": "https://maps.google.com/maps?q=-8.03140926361084%2C-50.02804946899414&z=17&hl=pt-BR",
+        "areaServed": [
+          { "@type": "City", "name": "Redenção" },
+          { "@type": "State", "name": "Pará" },
+          { "@type": "Country", "name": "Brasil" }
+        ],
+        "knowsAbout": [
+          "Direito Criminal",
+          "Audiência de custódia",
+          "Habeas corpus",
+          "Tribunal do Júri",
+          "Violência doméstica",
+          "Direito Previdenciário",
+          "Aposentadoria e pensão por morte",
+          "Auxílio-doença e BPC/LOAS",
+          "Salário-maternidade",
+          "Direito Trabalhista",
+          "Rescisão indireta",
+          "Direito Civil",
+          "Divórcio, guarda e alimentos",
+          "Direito do Consumidor",
+          "Licitações e contratos públicos"
+        ],
+        "sameAs": ["https://www.instagram.com/adv.lidiasousa"],
+        "employee": {
+          "@type": "Person",
+          "name": "Lídia Sousa Pires",
+          "honorificPrefix": "Dra.",
+          "jobTitle": "Advogada",
+          "identifier": "OAB/PA 41.278",
+          "alumniOf": "Faculdade Afya (FESAR)",
+          "sameAs": ["https://www.instagram.com/adv.lidiasousa"]
+        }
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -26,6 +118,12 @@
   </head>
   <body class="bg-ink">
     <div id="root"></div>
+    <!-- Sem JavaScript o site não monta: ao menos o essencial fica legível (e indexável) -->
+    <noscript>
+      <h1>Dra. Lídia Sousa Pires · Advogada em Redenção – PA</h1>
+      <p>OAB/PA 41.278. Direito criminal, previdenciário, trabalhista e civil, e assessoria em licitações.</p>
+      <p>Rua Gerudes, nº 21, Centro, Redenção – PA. WhatsApp (94) 99179-1744. dralidiasousa41278@gmail.com</p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

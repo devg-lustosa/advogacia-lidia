@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mapa do site para o Google Search Console. Trocar o endereço quando houver domínio próprio. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://devg-lustosa.github.io/advogacia-lidia/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://devg-lustosa.github.io/advogacia-lidia/og-imagem.jpg</image:loc>
+    </image:image>
+  </url>
+</urlset>

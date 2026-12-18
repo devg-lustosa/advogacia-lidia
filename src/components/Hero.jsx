@@ -54,7 +54,8 @@ export default function Hero() {
             />
             <p className="font-sans text-[13px] font-medium uppercase leading-snug tracking-[0.22em] text-gold-light/90">
               Dra. {contato.nome}
-              <span className="block text-[11px] tracking-[0.28em] text-paper/55">{contato.oab}</span>
+              {/* "Advogada" visível perto do nome: o Google lê o texto da página (busca "advogada em Redenção") */}
+              <span className="block text-[11px] tracking-[0.28em] text-paper/55">Advogada · {contato.oab}</span>
             </p>
           </div>
 

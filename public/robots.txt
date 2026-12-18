@@ -1,0 +1,8 @@
+# Libera todo o site para os buscadores e indica o mapa do site.
+# Observação: o Google só lê o robots.txt na raiz do domínio. No endereço do GitHub Pages
+# (devg-lustosa.github.io/advogacia-lidia/) ele fica numa subpasta e é ignorado; passa a valer
+# com o domínio próprio. Trocar o endereço abaixo quando o domínio existir.
+User-agent: *
+Allow: /
+
+Sitemap: https://devg-lustosa.github.io/advogacia-lidia/sitemap.xml
