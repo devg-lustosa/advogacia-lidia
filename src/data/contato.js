@@ -12,5 +12,5 @@ export const contato = {
 }
 
 export const whatsappLink = (
-  mensagem = 'Olá, Dra. Lídia! Vim pelo site e gostaria de agendar um atendimento.',
+  mensagem = 'Olá, Dra. Lídia Sousa! Vim pelo site e gostaria de agendar um atendimento.',
 ) => `https://wa.me/${contato.whatsapp}?text=${encodeURIComponent(mensagem)}`

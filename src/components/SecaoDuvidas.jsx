@@ -68,7 +68,7 @@ export default function SecaoDuvidas() {
           <div className="revelar-item mt-10 hidden lg:block" style={{ '--d': '400ms' }}>
             <p className="font-serif text-[1.35rem] text-paper">Ficou outra dúvida?</p>
             <a
-              href={whatsappLink('Olá, Dra. Lídia! Vim pelo site e tenho uma dúvida.')}
+              href={whatsappLink('Olá, Dra. Lídia Sousa! Vim pelo site e tenho uma dúvida.')}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-contorno mt-4"
@@ -124,7 +124,7 @@ export default function SecaoDuvidas() {
         <div className="revelar-item lg:hidden" style={{ '--d': '700ms' }}>
           <p className="font-serif text-[1.35rem] text-paper">Ficou outra dúvida?</p>
           <a
-            href={whatsappLink('Olá, Dra. Lídia! Vim pelo site e tenho uma dúvida.')}
+            href={whatsappLink('Olá, Dra. Lídia Sousa! Vim pelo site e tenho uma dúvida.')}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-contorno mt-4 w-full sm:w-auto"

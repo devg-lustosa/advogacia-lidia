@@ -4,9 +4,10 @@ import { contato, whatsappLink } from '../data/contato.js'
 import { img } from '../data/img.js'
 import { lenis, irPara } from '../rolagem.js'
 
-// Itens do menu: id da seção de destino. "Sobre" e "Contato" entram quando as seções existirem.
+// Itens do menu: id da seção de destino. "Contato" entra quando a seção existir.
 const itens = [
   { id: 'inicio', rotulo: 'Início' },
+  { id: 'sobre', rotulo: 'Sobre' },
   { id: 'por-que', rotulo: 'Diferenciais' },
   { id: 'prazos', rotulo: 'Prazos' },
   { id: 'areas', rotulo: 'Áreas de atuação' },

@@ -1,4 +1,5 @@
 import Hero from './components/Hero.jsx'
+import SecaoSobre from './components/SecaoSobre.jsx'
 import SecaoTempo from './components/SecaoTempo.jsx'
 import SecaoPorQue from './components/SecaoPorQue.jsx'
 import FolhasViajantes from './components/FolhasViajantes.jsx'
@@ -15,6 +16,7 @@ export default function App() {
       <WhatsAppFlutuante />
       <main>
         <Hero />
+        <SecaoSobre />
         {/* Diferenciais e Prazos dividem a camada das folhas, que viajam de uma para a outra */}
         <div className="relative overflow-x-clip">
           <SecaoPorQue />
