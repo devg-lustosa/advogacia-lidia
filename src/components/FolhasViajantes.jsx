@@ -1,14 +1,15 @@
 import { useEffect, useRef } from 'react'
 import FolhaDourada from './FolhaDourada.jsx'
 
-// Folhas douradas numa camada por cima das seções 2 (#prazos) e 3 (#por-que).
-// Com o scroll elas saem de volta do cartão da seção 2 e viajam em curva, girando,
-// até seus lugares na seção 3. Antes e depois da viagem continuam reagindo ao scroll
+// Folhas douradas numa camada por cima das seções #prazos e #por-que.
+// Com o scroll elas saem da seção que vem primeiro na página e viajam em curva, girando,
+// até seus lugares na seguinte (a ordem é lida do DOM, então trocar as seções de lugar
+// no App não quebra a viagem). Antes e depois da viagem continuam reagindo ao scroll
 // (sobem, giram e balançam com a velocidade). Paradas, dançam no ar em 3D: derivam,
 // inclinam e viram de lado como folha caindo, cada uma no seu ritmo (ondas somadas,
 // sem repetição visível). Tudo num único rAF, só com transform, a 60 fps.
 //
-// a/b: posição na seção 2 e na 3, em fração da largura (x) e altura (y) da seção; r = giro.
+// a/b: posição em #prazos e em #por-que, em fração da largura (x) e altura (y) da seção; r = giro.
 // curva: desvio lateral (px) no meio da viagem; giro: voltas extras (graus) durante a viagem;
 // sobe/roda: parallax antes e depois da viagem; balanco: giro conforme a velocidade.
 const folhas = [
@@ -54,8 +55,12 @@ export default function FolhasViajantes() {
   useEffect(() => {
     const camada = ref.current
     const container = camada.parentElement
-    const s2 = container.querySelector('#prazos')
-    const s3 = container.querySelector('#por-que')
+    const prazos = container.querySelector('#prazos')
+    const porQue = container.querySelector('#por-que')
+    // s2 = seção de origem (a de cima), s3 = destino; pos() devolve [origem, destino] da folha
+    const prazosPrimeiro = Boolean(prazos.compareDocumentPosition(porQue) & Node.DOCUMENT_POSITION_FOLLOWING)
+    const [s2, s3] = prazosPrimeiro ? [prazos, porQue] : [porQue, prazos]
+    const pos = (f) => (prazosPrimeiro ? [f.a, f.b] : [f.b, f.a])
     const els = [...camada.querySelectorAll('[data-folha]')]
     const danca = els.map((el) => el.firstElementChild)
     const forca = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.7 : 1
@@ -99,13 +104,14 @@ export default function FolhasViajantes() {
 
       els.forEach((el, i) => {
         const f = folhas[i]
-        const ax = r2.left - rc.left + f.a.x * r2.width
-        const ay = r2.top - rc.top + f.a.y * r2.height
-        const bx = r3.left - rc.left + f.b.x * r3.width
-        const by = r3.top - rc.top + f.b.y * r3.height
+        const [pa, pb] = pos(f)
+        const ax = r2.left - rc.left + pa.x * r2.width
+        const ay = r2.top - rc.top + pa.y * r2.height
+        const bx = r3.left - rc.left + pb.x * r3.width
+        const by = r3.top - rc.top + pb.y * r3.height
         const x = ax + (bx - ax) * t + Math.sin(t * Math.PI) * f.curva
         const yy = ay + (by - ay) * t + (antes + depois) * f.sobe
-        const rot = f.a.r + (f.b.r - f.a.r) * t + t * f.giro + (antes + depois) * f.roda + v * f.balanco * 0.4
+        const rot = pa.r + (pb.r - pa.r) * t + t * f.giro + (antes + depois) * f.roda + v * f.balanco * 0.4
         const [w, h] = tamanhos[i]
         el.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px, ${(yy - h / 2).toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`
         el.style.opacity = aparecer ? '1' : '0'

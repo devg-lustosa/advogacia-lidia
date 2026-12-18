@@ -378,6 +378,308 @@
   transform: none;
 }
 
+/* ---------- Seção 5: dúvidas frequentes ---------- */
+
+/* Cada pergunta: linha dourada embaixo; aberta ganha barra dourada à esquerda
+   e um brilho de fundo (em pseudo-elementos, para não brigar com a revelação) */
+.duvida {
+  position: relative;
+  border-bottom: 1px solid rgba(201, 163, 91, 0.15);
+}
+.duvida::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -1px;
+  bottom: -1px;
+  width: 2px;
+  background: linear-gradient(180deg, #ecd39b, #a8813e);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.duvida::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(201, 163, 91, 0.08), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.duvida--aberta::before {
+  transform: scaleY(1);
+}
+.duvida--aberta::after,
+.duvida:hover::after {
+  opacity: 1;
+}
+.duvida:hover:not(.duvida--aberta)::after {
+  opacity: 0.45;
+}
+
+.duvida-botao {
+  @apply flex min-h-[76px] w-full items-center gap-4 py-5 pl-4 pr-1 text-paper outline-none transition-colors duration-200
+    hover:text-gold-light focus-visible:text-gold-light sm:min-h-[88px];
+}
+.duvida-botao:focus-visible {
+  box-shadow: inset 0 0 0 2px rgba(236, 211, 155, 0.7);
+  border-radius: 4px;
+}
+.duvida--aberta .duvida-botao {
+  @apply text-gold-light;
+}
+
+/* Sinal de + que gira e vira − */
+.duvida-sinal {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 1px solid rgba(201, 163, 91, 0.4);
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.3s ease, border-color 0.3s ease;
+}
+.duvida-sinal::before,
+.duvida-sinal::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 1.5px;
+  margin: -0.75px 0 0 -7px;
+  background: #ecd39b;
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.3s ease;
+}
+.duvida-sinal::after {
+  transform: rotate(90deg);
+}
+.duvida-botao:hover .duvida-sinal {
+  border-color: #c9a35b;
+}
+.duvida--aberta .duvida-sinal {
+  transform: rotate(180deg);
+  background-color: #c9a35b;
+  border-color: #c9a35b;
+}
+.duvida--aberta .duvida-sinal::before,
+.duvida--aberta .duvida-sinal::after {
+  background: #1c1408;
+}
+.duvida--aberta .duvida-sinal::after {
+  transform: rotate(0deg);
+}
+
+/* Painel: altura anima de 0 até o conteúdo (grid 0fr -> 1fr) */
+.duvida-painel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.duvida--aberta .duvida-painel {
+  grid-template-rows: 1fr;
+}
+.duvida-resposta {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.duvida--aberta .duvida-resposta {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.12s;
+}
+/* Fechada: a resposta sai da leitura e do Tab */
+.duvida:not(.duvida--aberta) .duvida-painel {
+  visibility: hidden;
+  transition: grid-template-rows 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 0.5s;
+}
+
+/* ---------- Menu do topo ---------- */
+.cabecalho {
+  transition: background-color 0.35s ease, backdrop-filter 0.35s ease, box-shadow 0.35s ease;
+  animation: enter-up 0.9s 0.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.cabecalho--rolou {
+  background-color: rgba(11, 11, 12, 0.82);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: inset 0 -1px 0 rgba(201, 163, 91, 0.22);
+}
+
+/* No desktop o topo do hero já mostra logo e nome em destaque: a marca do menu
+   só aparece depois que a página rola (ou quando recebe foco pelo teclado) */
+.cabecalho-marca {
+  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (min-width: 1024px) {
+  .cabecalho:not(.cabecalho--rolou) .cabecalho-marca:not(:focus-visible) {
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+  }
+}
+
+/* Link do menu: sublinhado dourado que se desenha do centro */
+.menu-link {
+  @apply relative inline-flex min-h-[44px] items-center rounded-sm px-4 font-sans text-[14px] font-medium
+    tracking-[0.04em] text-paper/75 outline-none transition-colors duration-200
+    hover:text-gold-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2
+    focus-visible:outline-gold-light;
+}
+.menu-link::after {
+  content: '';
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 8px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ecd39b, transparent);
+  transform: scaleX(0);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.menu-link:hover::after,
+.menu-link[aria-current='true']::after {
+  transform: scaleX(1);
+}
+.menu-link[aria-current='true'] {
+  @apply text-gold-light;
+}
+
+/* Botão de três traços que vira X */
+.menu-botao {
+  @apply relative grid h-12 w-12 place-items-center rounded-full border border-gold/40 outline-none
+    transition-colors duration-200 hover:border-gold focus-visible:outline focus-visible:outline-2
+    focus-visible:outline-offset-2 focus-visible:outline-gold-light;
+}
+.menu-botao span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 1.5px;
+  margin-left: -9px;
+  background: #ecd39b;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s ease;
+}
+.menu-botao span:nth-child(1) {
+  transform: translateY(-6px);
+}
+.menu-botao span:nth-child(3) {
+  transform: translateY(6px);
+}
+.menu-botao--aberto span:nth-child(1) {
+  transform: rotate(45deg);
+}
+.menu-botao--aberto span:nth-child(2) {
+  opacity: 0;
+}
+.menu-botao--aberto span:nth-child(3) {
+  transform: rotate(-45deg);
+}
+
+/* Painel do celular em tela cheia */
+.menu-painel {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow-y: auto;
+  background:
+    radial-gradient(60% 40% at 85% 0%, rgba(201, 163, 91, 0.16), transparent 70%),
+    #0b0b0c;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+}
+.menu-painel--aberto {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s ease, visibility 0s;
+}
+.menu-painel-item {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.menu-painel--aberto .menu-painel-item {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i) * 70ms + 120ms);
+}
+.menu-painel-link {
+  @apply flex min-h-[64px] items-baseline gap-4 border-b border-gold/15 font-serif text-[2rem] font-medium
+    text-paper outline-none transition-colors duration-200 hover:text-gold-light
+    focus-visible:text-gold-light;
+}
+.menu-painel-link[aria-current='true'] {
+  @apply text-gold-light;
+}
+
+/* ---------- WhatsApp flutuante ---------- */
+.zap-flutuante {
+  @apply fixed bottom-5 right-5 z-40 flex items-center outline-none sm:bottom-7 sm:right-7;
+  opacity: 0;
+  transform: translateY(24px) scale(0.85);
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.zap-flutuante--visivel {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.zap-flutuante-icone {
+  @apply relative grid h-[60px] w-[60px] place-items-center rounded-full text-[#1c1408];
+  background: linear-gradient(180deg, #ecd39b 0%, #c9a35b 55%, #a8813e 100%);
+  box-shadow: 0 14px 34px -10px rgba(201, 163, 91, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+/* Anel que pulsa devagar, chamando atenção sem piscar */
+.zap-flutuante-icone::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 9999px;
+  border: 1px solid rgba(236, 211, 155, 0.7);
+  animation: zap-pulso 3s ease-out infinite;
+}
+@keyframes zap-pulso {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  70%,
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+.zap-flutuante-rotulo {
+  @apply mr-3 hidden whitespace-nowrap rounded-full border border-gold/40 bg-ink/90 px-4 py-2 font-sans text-[13px]
+    font-medium text-gold-light lg:block;
+  opacity: 0;
+  transform: translateX(10px);
+  transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.zap-flutuante:hover .zap-flutuante-rotulo,
+.zap-flutuante:focus-visible .zap-flutuante-rotulo {
+  opacity: 1;
+  transform: none;
+}
+.zap-flutuante:hover .zap-flutuante-icone {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px -10px rgba(201, 163, 91, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.zap-flutuante:active .zap-flutuante-icone {
+  transform: scale(0.95);
+}
+.zap-flutuante:focus-visible .zap-flutuante-icone {
+  box-shadow: 0 0 0 3px #0b0b0c, 0 0 0 5px #ecd39b;
+}
+
 /* "Reduzir movimento" ligado no sistema (comum no Windows com efeitos de animação
    desligados): o site continua animado, só que mais calmo e com deslocamentos menores. */
 @media (prefers-reduced-motion: reduce) {
