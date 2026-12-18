@@ -71,7 +71,8 @@ export default function Hero() {
             className="enter mt-5 max-w-[31rem] text-[16px] font-light leading-relaxed text-paper/85 sm:text-lg lg:mt-6"
             style={atraso(400)}
           >
-            Direito criminal, previdenciário, trabalhista e civil. Escritório no centro de Redenção
+            Direito criminal, previdenciário, trabalhista e civil, além de assessoria em licitações.
+            Escritório no centro de Redenção
             e atendimento on-line para todo o Brasil, com a{' '}
             <span className="font-normal text-gold-light">clareza e a segurança</span> que você
             precisa para decidir o próximo passo.

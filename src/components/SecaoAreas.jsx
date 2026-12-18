@@ -49,32 +49,87 @@ function IconeContrato() {
   )
 }
 
+// Prédio público com colunas: licitações e contratos com a administração
+function IconePredio() {
+  return (
+    <>
+      <path d="M6 17L24 7l18 10z" {...tracos} />
+      <path d="M8 17h32" {...tracos} />
+      <path d="M12 21v14M20 21v14M28 21v14M36 21v14" {...tracos} />
+      <path d="M8 35h32M6 41h36" {...tracos} />
+    </>
+  )
+}
+
 // Serviços de cada área: CONFIRMAR com a Dra. Lídia antes de publicar
 const areas = [
   {
     nome: 'Criminal',
     Icone: IconeMartelo,
     frase: 'Defesa desde o primeiro momento, com presença ao lado de quem foi acusado.',
-    itens: ['Prisão em flagrante e audiência de custódia', 'Inquérito policial e ação penal', 'Habeas corpus e recursos'],
+    itens: [
+      'Prisão em flagrante e audiência de custódia',
+      'Inquérito policial e ação penal',
+      'Tribunal do júri',
+      'Violência doméstica',
+      'Habeas corpus e recursos',
+    ],
   },
   {
     nome: 'Previdenciário',
     Icone: IconeGuardaChuva,
     frase: 'O benefício certo, pedido do jeito certo, e revisto quando o INSS erra.',
-    itens: ['Aposentadorias e pensão por morte', 'Auxílio-doença e BPC/LOAS', 'Benefício negado, cortado ou com valor errado'],
+    itens: [
+      'Aposentadorias e pensão por morte',
+      'Salário-maternidade',
+      'Auxílio-doença e BPC/LOAS',
+      'Benefício negado, cortado ou com valor errado',
+    ],
   },
   {
     nome: 'Trabalhista',
     Icone: IconeMaleta,
     frase: 'Para quem saiu do emprego sem receber tudo o que era seu por direito.',
-    itens: ['Verbas rescisórias e horas extras', 'Acidente e doença do trabalho', 'Carteira não assinada e vínculo'],
+    itens: [
+      'Verbas rescisórias e horas extras',
+      'Rescisão indireta',
+      'Acidente e doença do trabalho',
+      'Carteira não assinada e vínculo',
+    ],
   },
   {
     nome: 'Civil',
     Icone: IconeContrato,
     frase: 'Contratos, dívidas e danos resolvidos com orientação clara antes de cada passo.',
-    itens: ['Contratos e cobranças', 'Indenização por danos morais e materiais', 'Consumidor e questões de família'],
+    itens: [
+      'Divórcio, guarda e alimentos',
+      'Contratos e cobranças',
+      'Indenização por danos morais e materiais',
+      'Direito do consumidor',
+    ],
   },
+  {
+    rotulo: 'Assessoria',
+    nome: 'Licitatória',
+    Icone: IconePredio,
+    frase: 'Consultoria e assessoria para quem disputa contratos com o poder público.',
+    itens: [
+      'Análise e operação de editais',
+      'Habilitação e documentação',
+      'Impugnações e recursos',
+      'Contratos com o poder público',
+    ],
+  },
+]
+
+// Grade: 2 colunas no tablet (o 5º cartão centralizado), 3+2 entre 1024 e 1279,
+// e os 5 lado a lado a partir de 1280.
+const posicao = [
+  '',
+  '',
+  '',
+  'lg:col-start-2 xl:col-start-auto',
+  'sm:col-span-2 sm:mx-auto sm:w-[calc(50%-0.625rem)] lg:col-span-2 lg:mx-0 lg:w-auto xl:col-span-1',
 ]
 
 // Luz dourada que segue o mouse dentro do cartão
@@ -101,7 +156,7 @@ export default function SecaoAreas() {
         <header className="mx-auto max-w-[44rem] text-center">
           <h2 id="areas-titulo" className="font-serif">
             <span className="revelar-item block text-[1.7rem] font-medium text-paper sm:text-[2.2rem]" style={{ '--d': '0ms' }}>
-              Atuação em quatro
+              Onde a Dra. Lídia atua
             </span>
             <span
               className="revelar-item text-gold-metal mt-1 block text-[2.3rem] font-semibold uppercase leading-[1.05] tracking-[0.02em] sm:text-[3.2rem]"
@@ -116,19 +171,24 @@ export default function SecaoAreas() {
           </p>
         </header>
 
-        <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4 lg:gap-6">
-          {areas.map(({ nome, Icone, frase, itens }, i) => (
-            <li key={nome} className="area-cartao" style={{ '--i': i }} onPointerMove={moverLuz}>
-              <div className="area-miolo flex h-full flex-col rounded-[17px] px-7 pb-8 pt-8">
-                <span className="area-icone relative grid h-16 w-16 place-items-center rounded-full border border-gold/30 text-gold-light">
-                  <svg viewBox="0 0 48 48" className="h-9 w-9" aria-hidden="true">
+        <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:mt-14 lg:grid-cols-6 lg:gap-6 xl:mt-12 xl:grid-cols-5 xl:gap-5">
+          {areas.map(({ rotulo = 'Direito', nome, Icone, frase, itens }, i) => (
+            <li
+              key={nome}
+              className={`area-cartao lg:col-span-2 xl:col-span-1 ${posicao[i]}`}
+              style={{ '--i': i }}
+              onPointerMove={moverLuz}
+            >
+              <div className="area-miolo flex h-full flex-col rounded-[17px] px-7 pb-8 pt-8 xl:px-6 xl:pb-7 xl:pt-7">
+                <span className="area-icone relative grid h-16 w-16 place-items-center rounded-full border border-gold/30 text-gold-light xl:h-14 xl:w-14">
+                  <svg viewBox="0 0 48 48" className="h-9 w-9 xl:h-8 xl:w-8" aria-hidden="true">
                     <Icone />
                   </svg>
                 </span>
 
-                <h3 className="mt-6">
-                  <span className="block text-[11px] font-semibold uppercase tracking-[0.28em] text-paper/55">Direito</span>
-                  <span className="text-gold-metal mt-1.5 block font-serif text-[1.9rem] font-medium leading-none">{nome}</span>
+                <h3 className="mt-6 xl:mt-5">
+                  <span className="block text-[11px] font-semibold uppercase tracking-[0.24em] text-paper/55">{rotulo}</span>
+                  <span className="text-gold-metal mt-1.5 block font-serif text-[1.9rem] font-medium leading-none xl:text-[1.7rem]">{nome}</span>
                 </h3>
                 <p className="mt-3 text-[14.5px] leading-relaxed text-paper/65">{frase}</p>
 
