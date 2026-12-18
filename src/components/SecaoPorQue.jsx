@@ -107,7 +107,9 @@ export default function SecaoPorQue() {
         />
       </div>
 
-      <div className="wrap relative z-10 grid items-center gap-12 lg:grid-cols-[0.95fr_1fr] lg:gap-14 min-[1400px]:pr-[14%] 2xl:pr-[12%]">
+      {/* Folga à direita só quando a estátua encosta no conteúdo: diminui conforme a tela
+          alarga e zera em monitores largos (antes era % da tela e espremia o texto no ultrawide) */}
+      <div className="wrap relative z-10 grid items-center gap-12 lg:grid-cols-[0.95fr_1fr] lg:gap-14 min-[1400px]:pr-[max(2.5rem,calc(38rem_-_26vw))]">
         {/* Foto da advogada inteira, em moldura dourada fina (filete + moldura deslocada atrás) */}
         <div className="foto-revela group relative mx-auto w-full max-w-[21rem] sm:max-w-[23rem] lg:mx-0 lg:ml-auto lg:w-auto lg:max-w-none">
           <div
