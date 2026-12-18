@@ -49,17 +49,20 @@ function topoNaSecao(el, secao) {
 // - [data-anim="palavras"]: o parágrafo acende palavra por palavra;
 // - [data-anim="pergunta"]: a pergunta desliza da direita e o filete dourado se desenha;
 // - [data-anim="sobe"]: sobe e acende;
-// - foto de fundo [data-fundo="livros"]: entra com o scroll desinflando do zoom e depois desliza.
+// - foto de fundo [data-fundo="livros"]: entra com o scroll desinflando do zoom e depois desliza;
+// - martelo [data-fundo="martelo"] (só no celular): sobe girando de leve até o lugar.
 function useAnimaDuvidas(secaoRef) {
   useEffect(() => {
     const secao = secaoRef.current
     const itens = [...secao.querySelectorAll('[data-anim]')]
     const livros = secao.querySelector('[data-fundo="livros"]')
+    const martelo = secao.querySelector('[data-fundo="martelo"]')
     const palavras = itens.map((el) => (el.dataset.anim === 'palavras' ? [...el.querySelectorAll('span')] : null))
     const forca = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.7 : 1
 
     let topos = []
     let opLivros = 0.35
+    let opMartelo = 0.4
     const medir = () => {
       const vh = window.innerHeight
       // elementos escondidos no breakpoint atual (offsetParent nulo) ficam com 0
@@ -72,14 +75,27 @@ function useAnimaDuvidas(secaoRef) {
       // de a página acabar (teto = altura da seção menos 45% da tela)
       const teto = secao.offsetHeight - vh * 0.45
       topos = brutos.map((y) => Math.min(y * escala, teto))
-      opLivros = parseFloat(getComputedStyle(livros).getPropertyValue('--op')) || 0.35    }
+      opLivros = parseFloat(getComputedStyle(livros).getPropertyValue('--op')) || 0.35
+      opMartelo = parseFloat(getComputedStyle(martelo).getPropertyValue('--op')) || 0.4
+    }
     medir()
     window.addEventListener('resize', medir)
 
     let quadro = 0
     let ativo = false
+    // página parada (mesma rolagem e mesmo tamanho de tela): nada a recalcular neste quadro
+    let ultY = NaN
+    let ultTela = ''
     function passo() {
       const vh = window.innerHeight
+      const y = window.scrollY
+      const tela = `${vh}x${window.innerWidth}`
+      if (y === ultY && tela === ultTela) {
+        if (ativo) quadro = requestAnimationFrame(passo)
+        return
+      }
+      ultY = y
+      ultTela = tela
       const base = secao.getBoundingClientRect().top
 
       itens.forEach((el, i) => {
@@ -116,6 +132,9 @@ function useAnimaDuvidas(secaoRef) {
       const depois = Math.min(0, base) // negativo quando a seção já passou do topo
       livros.style.opacity = (opLivros * p).toFixed(3)
       livros.style.transform = `translate3d(0, ${(-depois * 0.18).toFixed(1)}px, 0) scale(${(1 + (1 - p) * 0.18 * forca).toFixed(4)})`
+      // no desktop o martelo fica com display:none (lg:hidden); mexer no estilo não custa nada
+      martelo.style.opacity = (opMartelo * p).toFixed(3)
+      martelo.style.transform = `translate3d(0, ${((1 - p) * 140 * forca + depois * 0.12).toFixed(1)}px, 0) rotate(${((1 - p) * -10 * forca).toFixed(2)}deg)`
       if (ativo) quadro = requestAnimationFrame(passo)
     }
 
@@ -124,6 +143,7 @@ function useAnimaDuvidas(secaoRef) {
         if (e.isIntersecting && !ativo) {
           ativo = true
           medir()
+          ultY = NaN
           quadro = requestAnimationFrame(passo)
         } else if (!e.isIntersecting) {
           ativo = false
@@ -183,10 +203,21 @@ export default function SecaoDuvidas() {
       />
 
       {/* Foto de fundo: livros de Direito (Pixabay / Pexels, Licença Pexels). Desktop: cobre a
-          metade esquerda atrás do título. Celular: embaixo. O martelo foi retirado a pedido.
+          metade esquerda atrás do título. Celular: embaixo.
+          Martelo (Ekaterina Bolovtsova / Pexels): só no celular, no alto à direita; no desktop
+          foi retirado a pedido.
           Sem z-index/opacity no invólucro, para o mix-blend lighten sumir o fundo escuro da
           foto no preto da seção. Opacidade final em --op (lida pelo script). */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <img
+          data-fundo="martelo"
+          src={img('martelo-juiz.webp')}
+          alt=""
+          width="700"
+          height="940"
+          loading="lazy"
+          className="fundo-martelo absolute -right-16 top-16 h-auto w-[9.5rem] origin-bottom opacity-0 mix-blend-lighten will-change-transform [--op:0.4] sm:w-[12rem] lg:hidden"
+        />
         <img
           data-fundo="livros"
           src={img('livros-direito.webp')}

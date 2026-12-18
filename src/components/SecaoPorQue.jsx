@@ -21,10 +21,23 @@ function useParallaxObjeto(secaoRef, imgRef) {
     let quadro = 0
     let ativo = false
     let atual = 0
+    // página parada e estátua já assentada: nada a recalcular neste quadro
+    let ultY = NaN
+    let ultTela = ''
+    let alvo = 0
 
     function passo() {
-      const r = secao.getBoundingClientRect()
-      const alvo = Math.max(-1, Math.min(1, (window.innerHeight / 2 - (r.top + r.height / 2)) / window.innerHeight))
+      const y = window.scrollY
+      const tela = `${window.innerHeight}x${window.innerWidth}`
+      if (y !== ultY || tela !== ultTela) {
+        ultY = y
+        ultTela = tela
+        const r = secao.getBoundingClientRect()
+        alvo = Math.max(-1, Math.min(1, (window.innerHeight / 2 - (r.top + r.height / 2)) / window.innerHeight))
+      } else if (Math.abs(alvo - atual) < 0.0005) {
+        if (ativo) quadro = requestAnimationFrame(passo)
+        return
+      }
       atual += (alvo - atual) * 0.08 // segue o scroll com suavidade
       img.style.transform = `translate3d(0, ${(-atual * 45 * forca).toFixed(1)}px, 0) scale(${(1.04 + atual * 0.03 * forca).toFixed(4)})`
       if (ativo) quadro = requestAnimationFrame(passo)

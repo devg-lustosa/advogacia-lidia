@@ -25,8 +25,20 @@ function useMovimentoScroll(ref) {
     let ultimo = window.scrollY
     let velocidade = 0
 
+    let parado = false
     function passo() {
       const y = window.scrollY
+      // página parada e o embalo do texto já acabou: nada a recalcular neste quadro
+      if (y === ultimo && Math.abs(velocidade) < 0.01) {
+        if (parado) {
+          if (ativo) quadro = requestAnimationFrame(passo)
+          return
+        }
+        parado = true // ainda desenha este quadro, para assentar no lugar exato
+        velocidade = 0
+      } else {
+        parado = false
+      }
       velocidade += (y - ultimo - velocidade) * 0.06
       velocidade *= 0.96
       ultimo = y

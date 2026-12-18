@@ -55,8 +55,19 @@ function useSurgeComScroll(secaoRef) {
 
     let quadro = 0
     let ativo = false
+    // página parada (mesma rolagem e mesmo tamanho de tela): nada a recalcular neste quadro
+    let ultY = NaN
+    let ultTela = ''
     function passo() {
       const vh = window.innerHeight
+      const y = window.scrollY
+      const tela = `${vh}x${window.innerWidth}`
+      if (y === ultY && tela === ultTela) {
+        if (ativo) quadro = requestAnimationFrame(passo)
+        return
+      }
+      ultY = y
+      ultTela = tela
       const base = secao.getBoundingClientRect().top
 
       itens.forEach((el, i) => {
@@ -83,6 +94,7 @@ function useSurgeComScroll(secaoRef) {
         if (e.isIntersecting && !ativo) {
           ativo = true
           medir()
+          ultY = NaN
           quadro = requestAnimationFrame(passo)
         } else if (!e.isIntersecting) {
           ativo = false

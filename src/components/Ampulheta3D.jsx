@@ -304,6 +304,12 @@ export default function Ampulheta3D({ className = '' }) {
     let ultimoScroll = window.scrollY
     let impulso = 0
     let inclinacaoScroll = 0
+    // Desempenho (iPhone com tela de 120 Hz):
+    // - a areia só é refeita quando muda de "degrau" (~30 vezes por segundo). Antes eram duas
+    //   geometrias novas por quadro, e o lixo de memória causava pequenos trancos na página;
+    // - o desenho na tela fica limitado a ~60 quadros por segundo.
+    let chaveAreia = ''
+    let ultimoDesenho = 0
 
     function desenhar(agora) {
       // O primeiro carimbo do rAF pode ser anterior a performance.now(): nunca deixar dt negativo
@@ -340,8 +346,21 @@ export default function Ampulheta3D({ className = '' }) {
           fase = 'escorrendo'
         }
       }
-      if (fase === 'assentando') areiaEm(0, Math.min(tempoFase / DURACAO_ASSENTAR, 1))
-      else areiaEm(progresso)
+      // pausa e virada: a areia não muda de forma (só gira junto com o vidro)
+      if (fase === 'assentando') {
+        const a = Math.min(tempoFase / DURACAO_ASSENTAR, 1)
+        const chave = `a${Math.round(a * 30)}`
+        if (chave !== chaveAreia) {
+          chaveAreia = chave
+          areiaEm(0, a)
+        }
+      } else if (fase === 'escorrendo') {
+        const chave = `e${Math.round(progresso * DURACAO_AREIA * 30)}`
+        if (chave !== chaveAreia) {
+          chaveAreia = chave
+          areiaEm(progresso)
+        }
+      }
 
       // Scroll: cada pixel rolado vira giro extra, com inércia que desacelera aos poucos
       const y = window.scrollY
@@ -360,7 +379,10 @@ export default function Ampulheta3D({ className = '' }) {
       giro.rotation.z = -atual.x * 0.1 - inclinacaoScroll * 0.4
       giro.position.y = Math.sin(agora / 1400) * 0.06
 
-      renderer.render(scene, camera)
+      if (agora - ultimoDesenho >= 15) {
+        ultimoDesenho = agora
+        renderer.render(scene, camera)
+      }
       if (visivel) quadro = requestAnimationFrame(desenhar)
     }
 

@@ -37,8 +37,19 @@ export default function SecaoAreasPastas() {
     let quadro = 0
     let ativo = false
     let ultimoAtual = -1
+    // página parada (mesma rolagem e mesmo tamanho de tela): nada a recalcular neste quadro
+    let ultY = NaN
+    let ultTela = ''
 
     function passo() {
+      const y = window.scrollY
+      const tela = `${window.innerHeight}x${window.innerWidth}`
+      if (y === ultY && tela === ultTela) {
+        if (ativo) quadro = requestAnimationFrame(passo)
+        return
+      }
+      ultY = y
+      ultTela = tela
       const r = secao.getBoundingClientRect()
       const total = r.height - window.innerHeight
       const bruto = limita(-r.top / total, 0, 1) * (n - 1)
