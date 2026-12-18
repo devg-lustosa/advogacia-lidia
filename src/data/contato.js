@@ -9,9 +9,8 @@ export const contato = {
   endereco: 'Rua Gerudes, 21, Centro, Redenção – PA',
   referencia: 'ao lado do Cartório de Notas',
   mapa: 'https://maps.google.com/maps?q=-8.03140926361084%2C-50.02804946899414&z=17&hl=pt-BR',
-  // mesmo ponto, versão para o iframe (sem chave de API) e rota até o escritório
+  // mesmo ponto, versão para o iframe do rodapé (sem chave de API)
   mapaEmbed: 'https://maps.google.com/maps?q=-8.03140926361084%2C-50.02804946899414&z=17&hl=pt-BR&output=embed',
-  rota: 'https://www.google.com/maps/dir/?api=1&destination=-8.03140926361084%2C-50.02804946899414',
   cep: '68550-000',
 }
 export const whatsappLink = (

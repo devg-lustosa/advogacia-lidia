@@ -1,7 +1,7 @@
 import useRevelar from '../hooks/useRevelar.js'
 import { contato, whatsappLink } from '../data/contato.js'
 import { img } from '../data/img.js'
-import { IconeEmail, IconeInstagram, IconeLocal, IconeRota, IconeWhatsApp } from './Icones.jsx'
+import { IconeEmail, IconeInstagram, IconeLocal, IconeWhatsApp } from './Icones.jsx'
 
 // Rodapé enxuto a pedido: sem horários, sem botão redondo do Instagram, sem menu e sem
 // "voltar ao topo" na barra final.
@@ -131,8 +131,22 @@ export default function Rodape() {
               referrerPolicy="no-referrer-when-downgrade"
               className="h-full w-full border-0"
             />
-            {/* tom dourado por cima do mapa escurecido (não bloqueia o mouse) */}
+            {/* tom dourado por cima do mapa escurecido */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#c9a35b]/10 mix-blend-color" />
+            {/* O mapa embutido não abre o Google Maps sozinho: uma camada-link cobre o mapa
+                inteiro e o clique abre o local no Google Maps (substitui os botões que havia embaixo) */}
+            <a
+              href={contato.mapa}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Abrir o endereço do escritório no Google Maps"
+              className="rodape-mapa-link"
+            >
+              <span className="rodape-mapa-selo">
+                <IconeLocal className="h-4 w-4" />
+                Abrir no Google Maps
+              </span>
+            </a>
           </div>
           <div className="mt-4 flex items-start gap-3 text-[14.5px]">
             <IconeLocal className="mt-0.5 h-[18px] w-[18px] shrink-0 text-gold" />
@@ -140,16 +154,6 @@ export default function Rodape() {
               Rua Gerudes, nº 21, Centro, Redenção – PA, CEP {contato.cep}
               <span className="block text-paper/50">Ao lado do Cartório de Notas</span>
             </p>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
-            <a href={contato.rota} target="_blank" rel="noopener noreferrer" className="rodape-link">
-              <IconeRota className="h-4 w-4" />
-              Como chegar
-            </a>
-            <a href={contato.mapa} target="_blank" rel="noopener noreferrer" className="rodape-link">
-              <IconeLocal className="h-4 w-4" />
-              Abrir no Google Maps
-            </a>
           </div>
         </div>
       </div>

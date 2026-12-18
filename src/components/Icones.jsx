@@ -34,14 +34,6 @@ export function IconeInstagram({ className = '' }) {
   )
 }
 
-export function IconeRota({ className = '' }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <path d="m3 11 18-8-8 18-2-8-8-2Z" />
-    </svg>
-  )
-}
-
 export function IconeLocal({ className = '' }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">

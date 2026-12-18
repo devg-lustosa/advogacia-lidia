@@ -635,26 +635,9 @@
 .rodape-cartao:hover .rodape-cartao-seta {
   @apply translate-x-1 text-gold-light;
 }
-.rodape-link {
-  @apply relative inline-flex min-h-[44px] items-center gap-2 font-sans text-[12px] font-semibold uppercase tracking-[0.18em] text-gold-light;
-}
-.rodape-link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 10px;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.rodape-link:hover::after,
-.rodape-link:focus-visible::after {
-  transform: scaleX(1);
-}
-/* Mapa do Google escurecido para combinar com o site (filtro no iframe; o conteúdo segue clicável) */
+/* Mapa do Google escurecido para combinar com o site. Uma camada-link cobre tudo: o clique
+   abre o Google Maps, e o selo "Abrir no Google Maps" aparece no canto ao passar o mouse
+   (no celular, onde não há hover, ele fica sempre visível). */
 .rodape-mapa {
   /* desktop: altura livre, o flex-1 do JSX estica o mapa até a altura da coluna vizinha */
   @apply relative h-[15rem] overflow-hidden rounded-[18px] border border-gold/35 sm:h-[17rem] lg:h-auto;
@@ -666,6 +649,28 @@
 }
 .rodape-mapa:hover iframe {
   filter: grayscale(0.6) invert(0.9) contrast(1) brightness(1);
+}
+.rodape-mapa-link {
+  @apply absolute inset-0 flex items-end justify-start p-4 outline-none;
+}
+.rodape-mapa-link:focus-visible {
+  box-shadow: inset 0 0 0 2px rgba(236, 211, 155, 0.8);
+  border-radius: 18px;
+}
+.rodape-mapa-selo {
+  @apply inline-flex items-center gap-2 rounded-full border border-gold/60 bg-ink/85 px-4 py-2.5 font-sans text-[11px] font-semibold uppercase
+    tracking-[0.18em] text-gold-light backdrop-blur-sm transition-all duration-300;
+}
+@media (hover: hover) {
+  .rodape-mapa-selo {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  .rodape-mapa:hover .rodape-mapa-selo,
+  .rodape-mapa-link:focus-visible .rodape-mapa-selo {
+    opacity: 1;
+    transform: none;
+  }
 }
 /* Filete que se desenha da esquerda quando o rodapé aparece */
 .revelar .rodape-linha {
