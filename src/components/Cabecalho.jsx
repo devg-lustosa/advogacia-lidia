@@ -24,7 +24,8 @@ function useSecaoAtiva() {
       },
       { rootMargin: '-45% 0px -50% 0px' },
     )
-    itens.forEach(({ id }) => {
+    // o rodapé (#contato) também é observado: nele nenhum link do menu fica marcado
+    ;[...itens.map((i) => i.id), 'contato'].forEach((id) => {
       const el = document.getElementById(id)
       if (el) obs.observe(el)
     })

@@ -614,6 +614,69 @@
   transition: grid-template-rows 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 0.5s;
 }
 
+/* ---------- Rodapé ---------- */
+.rodape-titulo {
+  @apply font-sans text-[11px] font-semibold uppercase tracking-[0.26em] text-gold;
+}
+/* Cartão de contato: sobe 2px, acende a borda e a seta avança no hover */
+.rodape-cartao {
+  @apply flex items-center gap-4 rounded-[14px] border border-gold/15 bg-white/[0.02] px-4 py-3.5 transition-all duration-300
+    hover:-translate-y-0.5 hover:border-gold/50 hover:bg-gold/[0.06] sm:px-5;
+}
+.rodape-cartao-icone {
+  @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/35 text-gold transition-colors duration-300;
+}
+.rodape-cartao:hover .rodape-cartao-icone {
+  @apply border-gold bg-gold text-ink;
+}
+.rodape-cartao-seta {
+  @apply shrink-0 text-lg text-gold/50 transition-transform duration-300;
+}
+.rodape-cartao:hover .rodape-cartao-seta {
+  @apply translate-x-1 text-gold-light;
+}
+.rodape-link {
+  @apply relative inline-flex min-h-[44px] items-center gap-2 font-sans text-[12px] font-semibold uppercase tracking-[0.18em] text-gold-light;
+}
+.rodape-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.rodape-link:hover::after,
+.rodape-link:focus-visible::after {
+  transform: scaleX(1);
+}
+/* Mapa do Google escurecido para combinar com o site (filtro no iframe; o conteúdo segue clicável) */
+.rodape-mapa {
+  /* desktop: altura livre, o flex-1 do JSX estica o mapa até a altura da coluna vizinha */
+  @apply relative h-[15rem] overflow-hidden rounded-[18px] border border-gold/35 sm:h-[17rem] lg:h-auto;
+  box-shadow: 0 25px 50px -25px rgba(0, 0, 0, 0.9), 0 0 40px -14px rgba(201, 163, 91, 0.25);
+}
+.rodape-mapa iframe {
+  filter: grayscale(1) invert(0.9) contrast(0.95) brightness(0.9);
+  transition: filter 0.5s ease;
+}
+.rodape-mapa:hover iframe {
+  filter: grayscale(0.6) invert(0.9) contrast(1) brightness(1);
+}
+/* Filete que se desenha da esquerda quando o rodapé aparece */
+.revelar .rodape-linha {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.4s cubic-bezier(0.7, 0, 0.2, 1) 0.3s;
+}
+.revelar.is-visivel .rodape-linha {
+  transform: scaleX(1);
+}
+
 /* ---------- Menu do topo ---------- */
 .cabecalho {
   transition: background-color 0.35s ease, backdrop-filter 0.35s ease, box-shadow 0.35s ease;

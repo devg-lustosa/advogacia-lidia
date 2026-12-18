@@ -8,6 +8,7 @@ import SecaoAreasPastas from './components/SecaoAreasPastas.jsx'
 import SecaoDuvidas from './components/SecaoDuvidas.jsx'
 import Cabecalho from './components/Cabecalho.jsx'
 import WhatsAppFlutuante from './components/WhatsAppFlutuante.jsx'
+import Rodape from './components/Rodape.jsx'
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
         <SecaoAreasPastas />
         <SecaoDuvidas />
       </main>
+      <Rodape />
     </>
   )
 }
