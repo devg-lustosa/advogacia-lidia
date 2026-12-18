@@ -708,8 +708,9 @@
 }
 
 /* Link do menu: sublinhado dourado que se desenha do centro */
+/* whitespace-nowrap: nenhum item quebra em duas linhas; espaçamento menor até 1280px */
 .menu-link {
-  @apply relative inline-flex min-h-[44px] items-center rounded-sm px-4 font-sans text-[14px] font-medium
+  @apply relative inline-flex min-h-[44px] items-center whitespace-nowrap rounded-sm px-3 font-sans text-[14px] font-medium xl:px-4
     tracking-[0.04em] text-paper/75 outline-none transition-colors duration-200
     hover:text-gold-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2
     focus-visible:outline-gold-light;

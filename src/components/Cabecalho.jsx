@@ -4,12 +4,12 @@ import { contato, whatsappLink } from '../data/contato.js'
 import { img } from '../data/img.js'
 import { lenis, irPara } from '../rolagem.js'
 
-// Itens do menu: id da seção de destino. "Contato" entra quando a seção existir.
+// Itens do menu: id da seção de destino. "Prazos" saiu do menu (a seção continua na página)
+// para o menu caber em telas de 1024px.
 const itens = [
   { id: 'inicio', rotulo: 'Início' },
   { id: 'sobre', rotulo: 'Sobre' },
   { id: 'por-que', rotulo: 'Diferenciais' },
-  { id: 'prazos', rotulo: 'Prazos' },
   { id: 'areas', rotulo: 'Áreas de atuação' },
   { id: 'duvidas', rotulo: 'Dúvidas' },
 ]
@@ -96,7 +96,7 @@ export default function Cabecalho() {
           className="cabecalho-marca group flex items-center gap-3 rounded-sm outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-light"
         >
           <img src={img('temis-logo.png')} alt="" width="156" height="205" className="h-10 w-auto lg:h-11" />
-          <span className="font-sans text-[12px] font-semibold uppercase leading-tight tracking-[0.2em] text-gold-light">
+          <span className="whitespace-nowrap font-sans text-[12px] font-semibold uppercase leading-tight tracking-[0.2em] text-gold-light">
             Dra. Lídia Sousa
             <span className="block text-[10px] font-medium tracking-[0.26em] text-paper/55">{contato.oab}</span>
           </span>
@@ -124,10 +124,11 @@ export default function Cabecalho() {
             href={whatsappLink()}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-gold hidden min-h-[46px] px-5 text-[13px] lg:inline-flex"
+            className="btn-gold hidden min-h-[46px] whitespace-nowrap px-5 text-[13px] lg:inline-flex"
           >
             <IconeWhatsApp className="h-[18px] w-[18px]" />
-            Agendar atendimento
+            {/* até 1280px só "Agendar", para o menu caber sem quebrar linha */}
+            Agendar<span className="hidden xl:inline">&nbsp;atendimento</span>
           </a>
 
           <button
