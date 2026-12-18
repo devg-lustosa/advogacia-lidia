@@ -62,7 +62,8 @@ function IconePredio() {
 }
 
 // Serviços de cada área: CONFIRMAR com a Dra. Lídia antes de publicar
-const areas = [
+// (exportada: a versão em pastas, SecaoAreasPastas, usa a mesma lista)
+export const areas = [
   {
     nome: 'Criminal',
     Icone: IconeMartelo,

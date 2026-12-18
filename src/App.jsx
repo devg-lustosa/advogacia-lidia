@@ -2,7 +2,8 @@ import Hero from './components/Hero.jsx'
 import SecaoTempo from './components/SecaoTempo.jsx'
 import SecaoPorQue from './components/SecaoPorQue.jsx'
 import FolhasViajantes from './components/FolhasViajantes.jsx'
-import SecaoAreas from './components/SecaoAreas.jsx'
+// Versão em grid (SecaoAreas.jsx) continua no projeto para voltar, se preferir
+import SecaoAreasPastas from './components/SecaoAreasPastas.jsx'
 import SecaoDuvidas from './components/SecaoDuvidas.jsx'
 import Cabecalho from './components/Cabecalho.jsx'
 import WhatsAppFlutuante from './components/WhatsAppFlutuante.jsx'
@@ -20,8 +21,9 @@ export default function App() {
           <SecaoTempo />
           <FolhasViajantes />
         </div>
-        {/* Fora da camada das folhas: elas param em Prazos */}
-        <SecaoAreas />
+        {/* Fora da camada das folhas: elas param em Prazos.
+            Áreas em pastas que sobem com o scroll. Para voltar ao grid de cartões: importar e usar <SecaoAreas /> */}
+        <SecaoAreasPastas />
         <SecaoDuvidas />
       </main>
     </>

@@ -378,6 +378,63 @@
   transform: none;
 }
 
+/* ---------- Seção 4 (versão em pastas): áreas como pastas de arquivo ---------- */
+.pasta {
+  border-radius: 14px;
+  border: 1px solid rgba(201, 163, 91, 0.28);
+  background:
+    radial-gradient(80% 60% at 100% 0%, rgba(201, 163, 91, 0.08), transparent 60%),
+    linear-gradient(180deg, #1a1712 0%, #121110 55%, #0e0d0c 100%);
+  box-shadow:
+    0 -18px 40px -18px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(236, 211, 155, 0.08);
+}
+/* Aba da pasta: mesma cor do topo da pasta, cobre a borda de cima */
+.pasta-aba {
+  position: absolute;
+  top: -31px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid rgba(201, 163, 91, 0.28);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: #1a1712;
+  font-family: theme('fontFamily.sans');
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(244, 239, 228, 0.78);
+  white-space: nowrap;
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  .pasta-aba {
+    font-size: 11px;
+    padding: 0 16px;
+  }
+}
+/* Vitrine do ícone: grade dourada fina e brilho, como uma foto da área */
+.pasta-vitrine {
+  border: 1px solid rgba(201, 163, 91, 0.18);
+  background:
+    radial-gradient(60% 55% at 50% 45%, rgba(201, 163, 91, 0.18), transparent 70%),
+    linear-gradient(rgba(201, 163, 91, 0.06) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(201, 163, 91, 0.06) 1px, transparent 1px) 0 0 / 32px 32px,
+    #0d0c0b;
+}
+.pasta-vitrine svg {
+  filter: drop-shadow(0 0 24px rgba(201, 163, 91, 0.35));
+}
+.pasta-numero {
+  font-size: 9rem;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(201, 163, 91, 0.25);
+}
+
 /* ---------- Seção 5: dúvidas frequentes ---------- */
 
 /* Cada pergunta: linha dourada embaixo; aberta ganha barra dourada à esquerda
