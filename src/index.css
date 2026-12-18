@@ -556,6 +556,39 @@
   transform: rotate(0deg);
 }
 
+/* Filete dourado que se desenha da esquerda com o scroll (--t vem do script) */
+.duvida-traco {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, #c9a35b, rgba(201, 163, 91, 0.25) 60%, transparent);
+  transform: scaleX(var(--t, 1));
+  transform-origin: left;
+  pointer-events: none;
+}
+
+/* Foto de fundo das Dúvidas: bordas somem no preto (máscaras diferentes por tamanho de tela) */
+.fundo-livros {
+  --m: linear-gradient(to bottom, transparent 0%, #000 45%), linear-gradient(to right, transparent 0%, #000 35%),
+    linear-gradient(to top, transparent 0%, #000 18%);
+  -webkit-mask-image: var(--m);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--m);
+  mask-composite: intersect;
+  filter: sepia(0.35) saturate(1.2) brightness(1.05) contrast(1.35);
+}
+@media (min-width: 1024px) {
+  /* desktop: metade esquerda atrás do título, some para a direita, em cima e embaixo */
+  .fundo-livros {
+    --m: linear-gradient(to left, transparent 0%, #000 60%), linear-gradient(to bottom, transparent 0%, #000 30%),
+      linear-gradient(to top, transparent 0%, #000 30%);
+    /* desfoque leve: vira textura atrás do título (profundidade) e as letras dos livros não competem */
+    filter: sepia(0.35) saturate(1.2) brightness(1.05) contrast(1.35) blur(2.5px);
+  }
+}
+
 /* Painel: altura anima de 0 até o conteúdo (grid 0fr -> 1fr) */
 .duvida-painel {
   display: grid;
