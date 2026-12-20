@@ -1,8 +1,49 @@
-import { Suspense, lazy, useEffect } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import useRevelar from '../hooks/useRevelar.js'
+import { forca, ligarAnimacao, limita } from '../animacao.js'
 
-// Three.js só carrega quando a seção existe na página, sem pesar o hero
-const Ampulheta3D = lazy(() => import('./Ampulheta3D.jsx'))
+// Three.js fica num arquivo separado, fora do carregamento inicial
+const carregarAmpulheta = () => import('./Ampulheta3D.jsx')
+const Ampulheta3D = lazy(carregarAmpulheta)
+
+// Quando montar a ampulheta. O arquivo baixa depois que a página abriu (as fotos têm a vez).
+// Montar a cena trava a tela por um instante, então espera a rolagem parar; se a pessoa chegar
+// perto da seção antes disso, monta na hora.
+function useHoraDaAmpulheta(ref) {
+  const [hora, setHora] = useState(false)
+  useEffect(() => {
+    if (hora) return
+    let espera = 0
+    let baixou = false
+    const tentar = () => {
+      clearTimeout(espera)
+      if (baixou) espera = setTimeout(() => setHora(true), 500)
+    }
+    const baixar = () => {
+      espera = setTimeout(() => {
+        carregarAmpulheta().then(
+          () => {
+            baixou = true
+            tentar()
+          },
+          () => {}, // sem rede agora: o observador abaixo tenta de novo quando chegar perto
+        )
+      }, 600)
+    }
+    if (document.readyState === 'complete') baixar()
+    else window.addEventListener('load', baixar, { once: true })
+    window.addEventListener('scroll', tentar, { passive: true })
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setHora(true), { rootMargin: '100% 0px' })
+    io.observe(ref.current)
+    return () => {
+      clearTimeout(espera)
+      window.removeEventListener('load', baixar)
+      window.removeEventListener('scroll', tentar)
+      io.disconnect()
+    }
+  }, [ref, hora])
+  return hora
+}
 
 const prazos = [
   { valor: '24h', texto: 'para a audiência de custódia depois de uma prisão' },
@@ -15,72 +56,35 @@ const prazos = [
 // As folhas ficam em FolhasViajantes, numa camada que cobre as seções 2 e 3.
 function useMovimentoScroll(ref) {
   useEffect(() => {
-    const secao = ref.current
-    // Com "reduzir movimento" ligado no sistema, o movimento fica mais suave, mas não para
-    const forca = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.7 : 1
-    const elsTipo = [...secao.querySelectorAll('[data-desliza]')]
-
-    let quadro = 0
-    let ativo = false
+    const elsTipo = [...ref.current.querySelectorAll('[data-desliza]')]
     let ultimo = window.scrollY
     let velocidade = 0
+    return ligarAnimacao(ref.current, {
+      margem: '200px',
+      passo: (a, { y, vh }) => {
+        // saltos grandes (voltar à seção, link do menu) não contam como velocidade
+        const delta = limita(y - ultimo, -200, 200)
+        ultimo = y
+        velocidade = (velocidade + (delta - velocidade) * 0.06) * 0.96
+        if (Math.abs(velocidade) < 0.01) velocidade = 0
 
-    let parado = false
-    function passo() {
-      const y = window.scrollY
-      // página parada e o embalo do texto já acabou: nada a recalcular neste quadro
-      if (y === ultimo && Math.abs(velocidade) < 0.01) {
-        if (parado) {
-          if (ativo) quadro = requestAnimationFrame(passo)
-          return
-        }
-        parado = true // ainda desenha este quadro, para assentar no lugar exato
-        velocidade = 0
-      } else {
-        parado = false
-      }
-      velocidade += (y - ultimo - velocidade) * 0.06
-      velocidade *= 0.96
-      ultimo = y
-
-      const r = secao.getBoundingClientRect()
-      // -1 quando a seção está entrando por baixo, 0 no centro, 1 saindo por cima
-      const p = Math.max(-1.3, Math.min(1.3, (window.innerHeight / 2 - (r.top + r.height / 2)) / window.innerHeight)) * forca
-      const v = Math.max(-40, Math.min(40, velocidade)) * forca
-
-      elsTipo.forEach((el) => {
-        const dir = Number(el.dataset.desliza)
-        el.style.transform = `translate3d(${(p * 70 * dir + v * 0.25 * dir).toFixed(1)}px, 0, 0)`
-      })
-
-      if (ativo) quadro = requestAnimationFrame(passo)
-    }
-
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting && !ativo) {
-          ativo = true
-          ultimo = window.scrollY
-          quadro = requestAnimationFrame(passo)
-        } else if (!e.isIntersecting) {
-          ativo = false
-          cancelAnimationFrame(quadro)
-        }
+        // -1 quando a seção está entrando por baixo, 0 no centro, 1 saindo por cima
+        const p = limita((vh / 2 - (a.topo - y + a.altura / 2)) / vh, -1.3, 1.3) * forca
+        const v = limita(velocidade, -40, 40) * forca
+        elsTipo.forEach((el) => {
+          const dir = Number(el.dataset.desliza)
+          el.style.transform = `translate3d(${(p * 70 * dir + v * 0.25 * dir).toFixed(1)}px, 0, 0)`
+        })
+        return velocidade !== 0 // o embalo ainda não acabou: pede mais um quadro
       },
-      { rootMargin: '200px' },
-    )
-    io.observe(secao)
-    return () => {
-      ativo = false
-      cancelAnimationFrame(quadro)
-      io.disconnect()
-    }
+    })
   }, [ref])
 }
 
 export default function SecaoTempo() {
   const [ref, visivel] = useRevelar()
   useMovimentoScroll(ref)
+  const montarAmpulheta = useHoraDaAmpulheta(ref)
 
   return (
     <section
@@ -153,7 +157,7 @@ export default function SecaoTempo() {
               </p>
               <div aria-hidden="true" className="absolute bottom-[14%] left-1/2 lg:bottom-[9%] z-0 h-10 w-[46%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(60,40,10,0.35),transparent)] blur-md" />
               <Suspense fallback={null}>
-                <Ampulheta3D className="absolute inset-0 z-10" />
+                {montarAmpulheta && <Ampulheta3D className="absolute inset-0 z-10" />}
               </Suspense>
             </div>
           </div>

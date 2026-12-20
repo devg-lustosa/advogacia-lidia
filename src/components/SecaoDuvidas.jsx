@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { IconeWhatsApp } from './Icones.jsx'
 import { whatsappLink } from '../data/contato.js'
-import { img } from '../data/img.js'
+import { img, VAZIO } from '../data/img.js'
+import { forca, ligarAnimacao, limita, nativo, suaviza, topoNaSecao } from '../animacao.js'
 
 // RASCUNHO: respostas montadas só com o que já se sabe (on-line em todo o Brasil,
 // escritório no centro, ao lado do Cartório de Notas). CONFIRMAR cada uma com a Dra. Lídia.
@@ -29,28 +30,16 @@ const INTRO =
   'As perguntas que mais chegam pelo WhatsApp, respondidas aqui para você chegar à conversa já sabendo como funciona.'
 const MSG_DUVIDA = 'Olá, Dra. Lídia Sousa! Vim pelo site e tenho uma dúvida.'
 
-const limita = (v, a, b) => Math.min(b, Math.max(a, v))
-const suaviza = (t) => t * t * (3 - 2 * t)
-
-// Distância do elemento até o topo da seção, sem contar transform
-function topoNaSecao(el, secao) {
-  let y = 0
-  let n = el
-  while (n && n !== secao) {
-    y += n.offsetTop
-    n = n.offsetParent
-  }
-  return y
-}
-
 // Tudo ligado ao scroll (vai e volta com a rolagem), sem nada escondido de vez:
-// - [data-anim="kicker"]: acende e as letras se aproximam;
+// - [data-anim="kicker"]: acende e as letras se aproximam (no celular só sobe: mexer no espaço
+//   entre letras obriga a refazer o texto a cada quadro);
 // - [data-anim="linha"]: linha do título sobe de dentro de uma máscara;
 // - [data-anim="palavras"]: o parágrafo acende palavra por palavra;
 // - [data-anim="pergunta"]: a pergunta desliza da direita e o filete dourado se desenha;
 // - [data-anim="sobe"]: sobe e acende;
 // - foto de fundo [data-fundo="livros"]: entra com o scroll desinflando do zoom e depois desliza;
 // - martelo [data-fundo="martelo"] (só no celular): sobe girando de leve até o lugar.
+// Em celular/tablet com suporte, tudo menos as palavras é feito pelo navegador no CSS (nativo()).
 function useAnimaDuvidas(secaoRef) {
   useEffect(() => {
     const secao = secaoRef.current
@@ -58,109 +47,80 @@ function useAnimaDuvidas(secaoRef) {
     const livros = secao.querySelector('[data-fundo="livros"]')
     const martelo = secao.querySelector('[data-fundo="martelo"]')
     const palavras = itens.map((el) => (el.dataset.anim === 'palavras' ? [...el.querySelectorAll('span')] : null))
-    const forca = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.7 : 1
 
     let topos = []
+    let ultimos = []
+    const ultPalavras = []
     let opLivros = 0.35
     let opMartelo = 0.4
-    const medir = () => {
-      const vh = window.innerHeight
-      // elementos escondidos no breakpoint atual (offsetParent nulo) ficam com 0
-      const brutos = itens.map((el) => (el.offsetParent ? topoNaSecao(el, secao) : 0))
-      // Seção de uma tela só (desktop): comprime as posições para tudo terminar de aparecer
-      // quando a seção encaixa na tela. No celular a seção é longa: posição real.
-      const maior = Math.max(1, ...brutos)
-      const escala = secao.offsetHeight <= vh * 1.15 ? Math.min(1, (vh * 0.5) / maior) : 1
-      // Dúvidas é a última seção: o que fica no fim dela precisa terminar de aparecer antes
-      // de a página acabar (teto = altura da seção menos 45% da tela)
-      const teto = secao.offsetHeight - vh * 0.45
-      topos = brutos.map((y) => Math.min(y * escala, teto))
-      opLivros = parseFloat(getComputedStyle(livros).getPropertyValue('--op')) || 0.35
-      opMartelo = parseFloat(getComputedStyle(martelo).getPropertyValue('--op')) || 0.4
-    }
-    medir()
-    window.addEventListener('resize', medir)
 
-    let quadro = 0
-    let ativo = false
-    // página parada (mesma rolagem e mesmo tamanho de tela): nada a recalcular neste quadro
-    let ultY = NaN
-    let ultTela = ''
-    function passo() {
-      const vh = window.innerHeight
-      const y = window.scrollY
-      const tela = `${vh}x${window.innerWidth}`
-      if (y === ultY && tela === ultTela) {
-        if (ativo) quadro = requestAnimationFrame(passo)
-        return
-      }
-      ultY = y
-      ultTela = tela
-      const base = secao.getBoundingClientRect().top
-
-      itens.forEach((el, i) => {
-        const bruto = (vh * 0.95 - (base + topos[i])) / (vh * 0.32)
-        const t = suaviza(limita(bruto, 0, 1))
-        const tipo = el.dataset.anim
-        if (tipo === 'kicker') {
-          el.style.opacity = t.toFixed(3)
-          el.style.letterSpacing = `${(0.28 + (1 - t) * 0.4 * forca).toFixed(3)}em`
-        } else if (tipo === 'linha') {
-          el.style.transform = `translate3d(0, ${((1 - t) * 105 * forca).toFixed(1)}%, 0) rotate(${((1 - t) * 4 * forca).toFixed(2)}deg)`
-          el.style.opacity = (0.2 + t * 0.8).toFixed(3)
-        } else if (tipo === 'palavras') {
-          // janela mais longa: a leitura acompanha a rolagem
-          const tp = limita(((vh * 0.95 - (base + topos[i])) / (vh * 0.5)) * 1.0, 0, 1)
-          const lista = palavras[i]
-          const n = lista.length
-          lista.forEach((w, k) => {
-            const wt = limita((tp - (k / n) * 0.6) / 0.4, 0, 1)
-            w.style.opacity = (0.15 + wt * 0.85).toFixed(3)
-          })
-        } else if (tipo === 'pergunta') {
-          el.style.opacity = t.toFixed(3)
-          el.style.transform = `translate3d(${((1 - t) * 70 * forca).toFixed(1)}px, 0, 0)`
-          el.style.setProperty('--t', limita(bruto - 0.25, 0, 1).toFixed(3))
-        } else {
-          el.style.opacity = t.toFixed(3)
-          el.style.transform = `translate3d(0, ${((1 - t) * 40 * forca).toFixed(1)}px, 0)`
-        }
-      })
-
-      // Foto: entrada (p de 0 a 1 enquanto a seção sobe até o topo) e depois desliza
-      const p = suaviza(limita((vh - base) / (vh * 0.9), 0, 1))
-      const depois = Math.min(0, base) // negativo quando a seção já passou do topo
-      livros.style.opacity = (opLivros * p).toFixed(3)
-      livros.style.transform = `translate3d(0, ${(-depois * 0.18).toFixed(1)}px, 0) scale(${(1 + (1 - p) * 0.18 * forca).toFixed(4)})`
-      // no desktop o martelo fica com display:none (lg:hidden); mexer no estilo não custa nada
-      martelo.style.opacity = (opMartelo * p).toFixed(3)
-      martelo.style.transform = `translate3d(0, ${((1 - p) * 140 * forca + depois * 0.12).toFixed(1)}px, 0) rotate(${((1 - p) * -10 * forca).toFixed(2)}deg)`
-      if (ativo) quadro = requestAnimationFrame(passo)
-    }
-
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting && !ativo) {
-          ativo = true
-          medir()
-          ultY = NaN
-          quadro = requestAnimationFrame(passo)
-        } else if (!e.isIntersecting) {
-          ativo = false
-          cancelAnimationFrame(quadro)
-        }
+    return ligarAnimacao(secao, {
+      medir: (a, { vh }) => {
+        // elementos escondidos no breakpoint atual (offsetParent nulo) ficam com 0
+        const brutos = itens.map((el) => (el.offsetParent ? topoNaSecao(el, secao) : 0))
+        // Seção de uma tela só (desktop): comprime as posições para tudo terminar de aparecer
+        // quando a seção encaixa na tela. No celular a seção é longa: posição real.
+        const maior = Math.max(1, ...brutos)
+        const escala = a.altura <= vh * 1.15 ? Math.min(1, (vh * 0.5) / maior) : 1
+        // o que fica no fim da seção termina de aparecer antes de ela sair da tela
+        // (teto = altura da seção menos 45% da tela)
+        const teto = a.altura - vh * 0.45
+        topos = brutos.map((y) => Math.min(y * escala, teto))
+        opLivros = parseFloat(getComputedStyle(livros).getPropertyValue('--op')) || 0.35
+        opMartelo = parseFloat(getComputedStyle(martelo).getPropertyValue('--op')) || 0.4
+        ultimos = []
       },
-      { rootMargin: '100px' },
-    )
-    io.observe(secao)
-    passo()
+      passo: (a, { y, vh, vw }) => {
+        const base = a.topo - y
+        const peloNavegador = nativo()
 
-    return () => {
-      ativo = false
-      cancelAnimationFrame(quadro)
-      io.disconnect()
-      window.removeEventListener('resize', medir)
-    }
+        itens.forEach((el, i) => {
+          const tipo = el.dataset.anim
+          const falta = vh * 0.95 - (base + topos[i])
+          if (tipo === 'palavras') {
+            // janela mais longa: a leitura acompanha a rolagem; só mexe na palavra que mudou
+            const tp = limita(falta / (vh * 0.5), 0, 1)
+            const n = palavras[i].length
+            palavras[i].forEach((w, k) => {
+              const op = (0.15 + limita((tp - (k / n) * 0.6) / 0.4, 0, 1) * 0.85).toFixed(2)
+              if (op === ultPalavras[k]) return
+              ultPalavras[k] = op
+              w.style.opacity = op
+            })
+            return
+          }
+          if (peloNavegador) return
+          const bruto = limita(falta / (vh * 0.32), 0, 1.25)
+          if (bruto === ultimos[i]) return
+          ultimos[i] = bruto
+          const t = suaviza(limita(bruto, 0, 1))
+          if (tipo === 'kicker' && vw >= 1024) {
+            el.style.opacity = t.toFixed(3)
+            el.style.letterSpacing = `${(0.28 + (1 - t) * 0.4 * forca).toFixed(3)}em`
+          } else if (tipo === 'linha') {
+            el.style.transform = `translate3d(0, ${((1 - t) * 105 * forca).toFixed(1)}%, 0) rotate(${((1 - t) * 4 * forca).toFixed(2)}deg)`
+            el.style.opacity = (0.2 + t * 0.8).toFixed(3)
+          } else if (tipo === 'pergunta') {
+            el.style.opacity = t.toFixed(3)
+            el.style.transform = `translate3d(${((1 - t) * 70 * forca).toFixed(1)}px, 0, 0)`
+            el.style.setProperty('--t', limita(bruto - 0.25, 0, 1).toFixed(3))
+          } else {
+            el.style.opacity = t.toFixed(3)
+            el.style.transform = `translate3d(0, ${((1 - t) * 40 * forca).toFixed(1)}px, 0)`
+          }
+        })
+        if (peloNavegador) return
+
+        // Foto: entrada (p de 0 a 1 enquanto a seção sobe até o topo) e depois desliza
+        const p = suaviza(limita((vh - base) / (vh * 0.9), 0, 1))
+        const depois = Math.min(0, base) // negativo quando a seção já passou do topo
+        livros.style.opacity = (opLivros * p).toFixed(3)
+        livros.style.transform = `translate3d(0, ${(-depois * 0.18).toFixed(1)}px, 0) scale(${(1 + (1 - p) * 0.18 * forca).toFixed(4)})`
+        // no desktop o martelo fica com display:none (lg:hidden); mexer no estilo não custa nada
+        martelo.style.opacity = (opMartelo * p).toFixed(3)
+        martelo.style.transform = `translate3d(0, ${((1 - p) * 140 * forca + depois * 0.12).toFixed(1)}px, 0) rotate(${((1 - p) * -10 * forca).toFixed(2)}deg)`
+      },
+    })
   }, [secaoRef])
 }
 
@@ -206,27 +166,37 @@ export default function SecaoDuvidas() {
           metade esquerda atrás do título. Celular: embaixo.
           Martelo (Ekaterina Bolovtsova / Pexels): só no celular, no alto à direita; no desktop
           foi retirado a pedido.
-          Sem z-index/opacity no invólucro, para o mix-blend lighten sumir o fundo escuro da
-          foto no preto da seção. Opacidade final em --op (lida pelo script). */}
+          Cor, desfoque (desktop) e degradês das bordas (celular) já vêm gravados nos arquivos.
+          No desktop o mix-blend lighten some com o fundo escuro no preto da seção; no celular o
+          fundo já é o preto da seção. Opacidade final em --op. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <img
-          data-fundo="martelo"
-          src={img('martelo-juiz.webp')}
-          alt=""
-          width="700"
-          height="940"
-          loading="lazy"
-          className="fundo-martelo absolute -right-16 top-16 h-auto w-[9.5rem] origin-bottom opacity-0 mix-blend-lighten will-change-transform [--op:0.4] sm:w-[12rem] lg:hidden"
-        />
-        <img
-          data-fundo="livros"
-          src={img('livros-direito.webp')}
-          alt=""
-          width="1400"
-          height="828"
-          loading="lazy"
-          className="fundo-livros absolute -bottom-8 -right-16 h-auto w-[115%] opacity-0 mix-blend-lighten will-change-transform [--op:0.3] sm:w-[80%] lg:inset-y-0 lg:left-0 lg:right-auto lg:h-full lg:w-[56%] lg:object-cover lg:object-[35%_50%] lg:[--op:0.34]"
-        />
+        <picture className="contents">
+          <source media="(min-width: 1024px)" srcSet={VAZIO} />
+          <img
+            data-fundo="martelo"
+            src={img('fundo-martelo.webp')}
+            alt=""
+            width="360"
+            height="484"
+            decoding="async"
+            fetchpriority="low"
+            className="absolute -right-16 top-16 h-auto w-[9.5rem] origin-bottom opacity-0 will-change-transform [--op:0.4] sm:w-[12rem] lg:hidden"
+          />
+        </picture>
+        <picture className="contents">
+          <source media="(min-width: 1024px)" type="image/avif" srcSet={img('fundo-livros.avif')} />
+          <source media="(min-width: 1024px)" srcSet={img('fundo-livros.webp')} />
+          <img
+            data-fundo="livros"
+            src={img('fundo-livros-celular.webp')}
+            alt=""
+            width="700"
+            height="414"
+            decoding="async"
+            fetchpriority="low"
+            className="fundo-livros absolute -bottom-8 -right-16 h-auto w-[115%] opacity-0 will-change-transform [--op:0.3] sm:w-[80%] lg:inset-y-0 lg:left-0 lg:right-auto lg:h-full lg:w-[56%] lg:object-cover lg:object-[35%_50%] lg:mix-blend-lighten lg:[--op:0.34]"
+          />
+        </picture>
       </div>
 
       <div className="wrap relative z-10 grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
@@ -236,12 +206,12 @@ export default function SecaoDuvidas() {
           </p>
           <h2 id="duvidas-titulo" className="mt-4 font-serif text-[2.3rem] font-medium leading-[1.08] text-paper sm:text-[3rem]">
             {/* cada linha sobe de dentro de uma máscara */}
-            <span className="block overflow-hidden pb-[0.12em]">
+            <span className="linha-mascara block overflow-hidden pb-[0.12em]">
               <span data-anim="linha" className="block origin-bottom-left">
                 Antes de marcar
               </span>
             </span>
-            <span className="-mt-[0.12em] block overflow-hidden pb-[0.12em]">
+            <span className="linha-mascara -mt-[0.12em] block overflow-hidden pb-[0.12em]">
               <span data-anim="linha" className="text-gold-metal block origin-bottom-left">
                 o seu atendimento
               </span>

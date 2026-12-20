@@ -1,6 +1,7 @@
 import { IconeGlobo, IconeLocal, IconeWhatsApp } from './Icones.jsx'
 import { contato, whatsappLink } from '../data/contato.js'
 import { img } from '../data/img.js'
+import Foto from './Foto.jsx'
 
 const atraso = (ms) => ({ '--d': `${ms}ms` })
 
@@ -14,17 +15,15 @@ export default function Hero() {
       {/* Foto da advogada: bloco no topo no celular, metade direita no desktop.
           overflow-hidden: o zoom de entrada (scale 1.05) fica dentro do bloco, sob os degradês */}
       <div className="absolute inset-x-0 top-0 -z-10 overflow-hidden h-[60svh] sm:h-[70svh] lg:inset-y-0 lg:left-auto lg:h-full lg:w-[58%]">
-        <img
-          src={img('lidia-escritorio.webp')}
+        <Foto
+          principal
+          nome="foto-escritorio"
           alt="Dra. Lídia Sousa Pires em seu escritório"
-          width="720"
-          height="1280"
-          fetchpriority="high"
-          className="enter-photo h-full w-full object-cover object-[50%_18%]"
-          style={{ filter: 'brightness(0.8) contrast(1.08) saturate(0.85) sepia(0.16)' }}
+          largura="720"
+          altura="1280"
+          className="enter-photo h-full w-full bg-[position:50%_18%] object-cover object-[50%_18%]"
         />
-        {/* Tom quente e fusões com o fundo preto */}
-        <div className="absolute inset-0 bg-[#2a1c08]/25 mix-blend-multiply" />
+        {/* Fusões com o fundo preto (o tom quente já vem gravado na foto) */}
         <div className="absolute inset-0 hidden bg-gradient-to-r from-ink via-ink/55 via-30% to-transparent to-60% lg:block" />
         <div className="absolute inset-0 hidden bg-gradient-to-l from-ink/70 to-transparent to-25% lg:block" />
         <div className="absolute inset-x-0 -bottom-1 h-3/4 bg-gradient-to-t from-ink via-ink/70 via-35% to-transparent lg:h-1/2" />

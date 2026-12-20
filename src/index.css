@@ -222,19 +222,30 @@
 
 /* ---------- Seção 4: áreas de atuação ---------- */
 
-/* Fundo: brilho dourado no topo e grade fina que desliza devagar */
+/* Fundo: brilho dourado no topo e grade fina que desliza devagar (por transform: mudar
+   background-position redesenhava a tela inteira a cada quadro). Parada no celular. */
 .areas-fundo {
-  background:
-    radial-gradient(60% 45% at 50% 0%, rgba(201, 163, 91, 0.16), transparent 70%),
-    linear-gradient(rgba(201, 163, 91, 0.05) 1px, transparent 1px) 0 0 / 64px 64px,
-    linear-gradient(90deg, rgba(201, 163, 91, 0.05) 1px, transparent 1px) 0 0 / 64px 64px;
+  overflow: hidden;
+  background: radial-gradient(60% 45% at 50% 0%, rgba(201, 163, 91, 0.16), transparent 70%);
   -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 30%, transparent 80%);
   mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 30%, transparent 80%);
-  animation: areas-grade 30s linear infinite;
+}
+.areas-fundo::before {
+  content: '';
+  position: absolute;
+  inset: -64px 0 0 -64px;
+  background:
+    linear-gradient(rgba(201, 163, 91, 0.05) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(90deg, rgba(201, 163, 91, 0.05) 1px, transparent 1px) 0 0 / 64px 64px;
+}
+@media (hover: hover) {
+  .areas-fundo::before {
+    animation: areas-grade 30s linear infinite;
+  }
 }
 @keyframes areas-grade {
   to {
-    background-position: 0 0, 0 64px, 64px 0;
+    transform: translate3d(64px, 64px, 0);
   }
 }
 
@@ -569,33 +580,17 @@
   pointer-events: none;
 }
 
-/* Fotos de fundo das Dúvidas: bordas somem no preto (máscaras diferentes por tamanho de tela) */
-/* martelo: só no celular (no desktop o elemento tem lg:hidden) */
-.fundo-martelo {
-  --m: linear-gradient(to right, transparent 0%, #000 35%), linear-gradient(to top, transparent 0%, #000 40%),
-    linear-gradient(to bottom, transparent 0%, #000 22%), linear-gradient(to left, transparent 0%, #000 20%);
-  -webkit-mask-image: var(--m);
-  -webkit-mask-composite: source-in;
-  mask-image: var(--m);
-  mask-composite: intersect;
-  filter: sepia(0.35) saturate(1.2) brightness(1.05) contrast(1.35);
-}
-.fundo-livros {
-  --m: linear-gradient(to bottom, transparent 0%, #000 45%), linear-gradient(to right, transparent 0%, #000 35%),
-    linear-gradient(to top, transparent 0%, #000 18%);
-  -webkit-mask-image: var(--m);
-  -webkit-mask-composite: source-in;
-  mask-image: var(--m);
-  mask-composite: intersect;
-  filter: sepia(0.35) saturate(1.2) brightness(1.05) contrast(1.35);
-}
+/* Livros atrás das Dúvidas. No celular as bordas já somem no próprio arquivo; no desktop a foto é
+   recortada conforme a tela, então a máscara continua aqui: metade esquerda atrás do título,
+   some para a direita, em cima e embaixo. */
 @media (min-width: 1024px) {
-  /* desktop: metade esquerda atrás do título, some para a direita, em cima e embaixo */
   .fundo-livros {
     --m: linear-gradient(to left, transparent 0%, #000 60%), linear-gradient(to bottom, transparent 0%, #000 30%),
       linear-gradient(to top, transparent 0%, #000 30%);
-    /* desfoque leve: vira textura atrás do título (profundidade) e as letras dos livros não competem */
-    filter: sepia(0.35) saturate(1.2) brightness(1.05) contrast(1.35) blur(2.5px);
+    -webkit-mask-image: var(--m);
+    -webkit-mask-composite: source-in;
+    mask-image: var(--m);
+    mask-composite: intersect;
   }
 }
 
@@ -897,5 +892,233 @@
   }
   .revelar .revelar-item {
     transform: translateY(10px);
+  }
+}
+
+/* ---------- Celular e tablet: efeitos caros em cima de coisas em movimento ---------- */
+/* Desfoque, sombra por filtro e mistura de cores são refeitos a cada quadro quando o elemento
+   (ou a página) se move. Aqui saem; a posição, o tamanho e a transparência continuam. */
+@media (hover: none) {
+  .folha,
+  .tipo-linha {
+    filter: none;
+  }
+  .revelar .foto-revela {
+    filter: none;
+    transition:
+      opacity 1.3s ease,
+      transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .rodape-mapa .mix-blend-color {
+    mix-blend-mode: normal;
+  }
+}
+
+/* ---------- Entradas nativas (celular e tablet) ---------- */
+/* Onde o navegador sabe ligar animação à rolagem (iOS 26, Chrome), Sobre e Dúvidas são animadas
+   por ele, sem JavaScript no meio. Mesmos trechos de rolagem e distâncias dos scripts das
+   seções, que nestes casos não mexem nestes elementos (ver nativo() em animacao.js: a condição
+   daqui e a de lá precisam ser iguais). */
+@supports (animation-timeline: view()) {
+  @media (max-width: 1023px) {
+    :root {
+      --forca: 1;
+    }
+    /* com overflow hidden a própria seção viraria a "rolagem" observada, e nada se moveria */
+    #sobre,
+    #duvidas {
+      overflow: clip;
+    }
+
+    @keyframes surge {
+      from {
+        opacity: 0;
+        transform: translate3d(0, calc(var(--dist, 56px) * var(--forca)), 0);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    #sobre [data-surge],
+    #duvidas [data-anim='kicker'],
+    #duvidas [data-anim='sobe'] {
+      animation: surge cubic-bezier(0.37, 0, 0.63, 1) both;
+      animation-timeline: view();
+      animation-range: cover calc(5vh + var(--at, 0) * 100vh) cover calc(35vh + var(--at, 0) * 100vh);
+    }
+    #duvidas [data-anim='kicker'],
+    #duvidas [data-anim='sobe'] {
+      --dist: 40px;
+    }
+
+    @keyframes cresce-y {
+      from {
+        transform: scaleY(0);
+      }
+      to {
+        transform: scaleY(1);
+      }
+    }
+    .sobre-citacao {
+      view-timeline: --citacao block;
+    }
+    .sobre-citacao::before {
+      animation: cresce-y cubic-bezier(0.37, 0, 0.63, 1) both;
+      animation-timeline: --citacao;
+      animation-range: cover 5vh cover 35vh;
+    }
+
+    /* Foto do Sobre: cortina (janela desce, conteúdo sobe o mesmo tanto), zoom e filete */
+    .sobre-foto {
+      view-timeline: --foto block;
+    }
+    @keyframes cortina-janela {
+      from {
+        transform: translate3d(0, 100%, 0);
+      }
+      to {
+        transform: translate3d(0, 0, 0);
+      }
+    }
+    @keyframes cortina-conteudo {
+      from {
+        transform: translate3d(0, -100%, 0);
+      }
+      to {
+        transform: translate3d(0, 0, 0);
+      }
+    }
+    @keyframes foto-desincha {
+      from {
+        transform: translate3d(0, calc(-60px * var(--forca)), 0) scale(calc(1 + 0.22 * var(--forca)));
+      }
+      to {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+    @keyframes arco-abre {
+      from {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .sobre-foto :is([data-janela], [data-conteudo], [data-arco], img) {
+      animation: cortina-janela cubic-bezier(0.37, 0, 0.63, 1) both;
+      animation-timeline: --foto;
+      animation-range: cover 0% cover 50%;
+    }
+    .sobre-foto [data-conteudo] {
+      animation-name: cortina-conteudo;
+    }
+    .sobre-foto [data-arco] {
+      animation-name: arco-abre;
+    }
+    .sobre-foto [data-foto] img {
+      animation-name: foto-desincha;
+    }
+
+    /* Dúvidas: linhas do título saem da máscara; perguntas vêm da direita com o filete */
+    .linha-mascara {
+      view-timeline: --linha block;
+    }
+    @keyframes linha-sobe {
+      from {
+        opacity: 0.2;
+        transform: translate3d(0, calc(105% * var(--forca)), 0) rotate(calc(4deg * var(--forca)));
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    #duvidas [data-anim='linha'] {
+      animation: linha-sobe cubic-bezier(0.37, 0, 0.63, 1) both;
+      animation-timeline: --linha;
+      animation-range: cover 5vh cover 37vh;
+    }
+    @keyframes pergunta-desliza {
+      from {
+        opacity: 0;
+        transform: translate3d(calc(70px * var(--forca)), 0, 0);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    @keyframes cresce-x {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+    .duvida {
+      view-timeline: --pergunta block;
+      animation: pergunta-desliza cubic-bezier(0.37, 0, 0.63, 1) both;
+      animation-timeline: --pergunta;
+      animation-range: cover 5vh cover 37vh;
+    }
+    .duvida-traco {
+      animation: cresce-x linear both;
+      animation-timeline: --pergunta;
+      animation-range: cover 13vh cover 45vh;
+    }
+
+    /* Fundos das Dúvidas: entram até a seção chegar perto do topo e depois deslizam devagar */
+    #duvidas {
+      view-timeline: --duvidas block;
+    }
+    @keyframes livros-entra {
+      from {
+        opacity: 0;
+        transform: scale(calc(1 + 0.18 * var(--forca)));
+      }
+      to {
+        opacity: var(--op);
+        transform: scale(1);
+      }
+    }
+    @keyframes martelo-entra {
+      from {
+        opacity: 0;
+        transform: translate3d(0, calc(140px * var(--forca)), 0) rotate(calc(-10deg * var(--forca)));
+      }
+      to {
+        opacity: var(--op);
+        transform: translate3d(0, 0, 0) rotate(0deg);
+      }
+    }
+    /* 300vh de rolagem: 18% (livros) e -12% (martelo) do quanto a página andou */
+    @keyframes fundo-desliza {
+      to {
+        translate: 0 var(--anda);
+      }
+    }
+    [data-fundo] {
+      --anda: 54vh;
+      animation:
+        livros-entra cubic-bezier(0.37, 0, 0.63, 1) both,
+        fundo-desliza linear both;
+      animation-timeline: --duvidas, --duvidas;
+      animation-range:
+        cover 0vh cover 90vh,
+        cover 100vh cover 400vh;
+    }
+    [data-fundo='martelo'] {
+      --anda: -36vh;
+      animation-name: martelo-entra, fundo-desliza;
+    }
+  }
+  @media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+    :root {
+      --forca: 0.7;
+    }
   }
 }

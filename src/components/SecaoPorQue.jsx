@@ -1,63 +1,29 @@
 import { useEffect, useRef } from 'react'
 import useRevelar from '../hooks/useRevelar.js'
 import { whatsappLink } from '../data/contato.js'
-import { img } from '../data/img.js'
+import { img, VAZIO } from '../data/img.js'
+import { forca, ligarAnimacao, limita } from '../animacao.js'
+import Foto from './Foto.jsx'
 import { IconeWhatsApp } from './Icones.jsx'
-
-// Degradês que apagam as bordas da foto da estátua (esquerda, baixo e topo) e a mesa embaixo
-const MASCARA_OBJETO = [
-  'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.3) 18%, #000 40%)',
-  // a mesa ocupa o terço de baixo da foto: some toda; a base da estátua sai do escuro
-  'linear-gradient(to top, transparent 0%, transparent 14%, rgba(0,0,0,0.4) 34%, #000 54%)',
-  'linear-gradient(to bottom, transparent 0%, #000 14%)',
-].join(', ')
 
 // O objeto da borda (estátua da Têmis) sobe devagar e cresce um pouco enquanto a seção atravessa a tela
 function useParallaxObjeto(secaoRef, imgRef) {
   useEffect(() => {
-    const secao = secaoRef.current
-    const img = imgRef.current
-    const forca = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.7 : 1
-    let quadro = 0
-    let ativo = false
+    const estatua = imgRef.current
     let atual = 0
-    // página parada e estátua já assentada: nada a recalcular neste quadro
-    let ultY = NaN
-    let ultTela = ''
-    let alvo = 0
-
-    function passo() {
-      const y = window.scrollY
-      const tela = `${window.innerHeight}x${window.innerWidth}`
-      if (y !== ultY || tela !== ultTela) {
-        ultY = y
-        ultTela = tela
-        const r = secao.getBoundingClientRect()
-        alvo = Math.max(-1, Math.min(1, (window.innerHeight / 2 - (r.top + r.height / 2)) / window.innerHeight))
-      } else if (Math.abs(alvo - atual) < 0.0005) {
-        if (ativo) quadro = requestAnimationFrame(passo)
-        return
-      }
-      atual += (alvo - atual) * 0.08 // segue o scroll com suavidade
-      img.style.transform = `translate3d(0, ${(-atual * 45 * forca).toFixed(1)}px, 0) scale(${(1.04 + atual * 0.03 * forca).toFixed(4)})`
-      if (ativo) quadro = requestAnimationFrame(passo)
-    }
-
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !ativo) {
-        ativo = true
-        quadro = requestAnimationFrame(passo)
-      } else if (!e.isIntersecting) {
-        ativo = false
-        cancelAnimationFrame(quadro)
-      }
+    let escondida = false
+    return ligarAnimacao(secaoRef.current, {
+      medir: () => {
+        escondida = !estatua.offsetParent
+      },
+      passo: (a, tela) => {
+        if (escondida) return false
+        const alvo = limita((tela.vh / 2 - (a.topo - tela.y + a.altura / 2)) / tela.vh, -1, 1)
+        atual += (alvo - atual) * 0.08 // segue o scroll com suavidade
+        estatua.style.transform = `translate3d(0, ${(-atual * 45 * forca).toFixed(1)}px, 0) scale(${(1.04 + atual * 0.03 * forca).toFixed(4)})`
+        return Math.abs(alvo - atual) > 0.0005 // ainda assentando: pede mais um quadro
+      },
     })
-    io.observe(secao)
-    return () => {
-      ativo = false
-      cancelAnimationFrame(quadro)
-      io.disconnect()
-    }
   }, [secaoRef, imgRef])
 }
 
@@ -97,27 +63,22 @@ export default function SecaoPorQue() {
 
       {/* Estátua da Têmis (balança e espada) na borda direita (telas a partir de 1400px).
           Foto: Katrin Bolovtsova / Pexels (Licença Pexels), recortada na estátua.
-          O fundo escuro some no preto da seção (mix-blend lighten); a mesa embaixo se desfaz
-          na máscara e a estátua desliza com o scroll. */}
+          Cor e degradês das bordas já vêm gravados no arquivo; o mix-blend lighten some com o
+          fundo escuro da foto, e a estátua desliza com o scroll. */}
       <div aria-hidden="true" className="absolute inset-y-0 right-0 z-0 hidden w-[24%] min-[1400px]:block">
-        <img
-          ref={objetoRef}
-          src={img('temis-estatua.jpg')}
-          alt=""
-          width="620"
-          height="1060"
-          loading="lazy"
-          className="objeto-revela absolute bottom-[8%] right-[-16%] h-[80%] w-auto max-w-none mix-blend-lighten will-change-transform"
-          style={{
-            // contraste alto empurra o fundo da foto pro preto; brilho compensa a estátua
-            filter: 'sepia(0.3) saturate(1.25) brightness(1.12) contrast(1.3)',
-            // degradê nas quatro bordas: a foto nasce do escuro, sem linha de corte
-            WebkitMaskImage: MASCARA_OBJETO,
-            WebkitMaskComposite: 'source-in',
-            maskImage: MASCARA_OBJETO,
-            maskComposite: 'intersect',
-          }}
-        />
+        <picture className="contents">
+          <source media="(max-width: 1399px)" srcSet={VAZIO} />
+          <img
+            ref={objetoRef}
+            src={img('fundo-estatua.webp')}
+            alt=""
+            width="620"
+            height="1060"
+            decoding="async"
+            fetchpriority="low"
+            className="objeto-revela absolute bottom-[8%] right-[-16%] h-[80%] w-auto max-w-none mix-blend-lighten will-change-transform"
+          />
+        </picture>
       </div>
 
       {/* Folga à direita só quando a estátua encosta no conteúdo: diminui conforme a tela
@@ -131,14 +92,12 @@ export default function SecaoPorQue() {
           />
           <div className="relative rounded-[20px] border border-gold/55 bg-ink-soft p-[7px] shadow-[0_30px_60px_-25px_rgba(0,0,0,0.9),0_0_40px_-10px_rgba(201,163,91,0.25)]">
             <div className="aspect-[9/16] overflow-hidden rounded-[14px] lg:h-[min(76svh,46rem)]">
-              <img
-                src={img('lidia-delegacia.webp')}
+              <Foto
+                nome="foto-delegacia"
                 alt="Dra. Lídia Sousa Pires em frente à Delegacia de Polícia Civil de Redenção"
-                width="720"
-                height="1280"
-                loading="lazy"
+                largura="720"
+                altura="1280"
                 className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                style={{ filter: 'brightness(0.92) contrast(1.05) saturate(0.9) sepia(0.08)' }}
               />
             </div>
           </div>

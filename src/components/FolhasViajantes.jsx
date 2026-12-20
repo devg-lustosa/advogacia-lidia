@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import FolhaDourada from './FolhaDourada.jsx'
+import { forca, ligarAnimacao, limita, suaviza } from '../animacao.js'
 
 // Folhas douradas numa camada por cima das seções #prazos e #por-que.
 // Com o scroll elas saem da seção que vem primeiro na página e viajam em curva, girando,
@@ -7,7 +8,7 @@ import FolhaDourada from './FolhaDourada.jsx'
 // no App não quebra a viagem). Antes e depois da viagem continuam reagindo ao scroll
 // (sobem, giram e balançam com a velocidade). Paradas, dançam no ar em 3D: derivam,
 // inclinam e viram de lado como folha caindo, cada uma no seu ritmo (ondas somadas,
-// sem repetição visível). Tudo num único rAF, só com transform, a 60 fps.
+// sem repetição visível). Só transform, e as posições são medidas fora do quadro.
 //
 // a/b: posição em #prazos e em #por-que, em fração da largura (x) e altura (y) da seção; r = giro.
 // curva: desvio lateral (px) no meio da viagem; giro: voltas extras (graus) durante a viagem;
@@ -47,8 +48,6 @@ const ritmos = [
   { w1: 0.81, w2: 1.13, w3: 0.69, fase: 1.2 },
 ]
 
-const suaviza = (t) => t * t * (3 - 2 * t)
-
 export default function FolhasViajantes() {
   const ref = useRef(null)
 
@@ -63,96 +62,88 @@ export default function FolhasViajantes() {
     const pos = (f) => (prazosPrimeiro ? [f.a, f.b] : [f.b, f.a])
     const els = [...camada.querySelectorAll('[data-folha]')]
     const danca = els.map((el) => el.firstElementChild)
-    const forca = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.7 : 1
 
-    // tamanhos lidos uma vez (e no resize), nunca dentro do quadro: evita reflow a cada frame
+    // Tudo em posições dentro do container, medidas ao montar e no resize, nunca no quadro
     let tamanhos = []
-    const medir = () => {
-      tamanhos = els.map((el) => [el.offsetWidth, el.offsetHeight])
-    }
-    medir()
-    window.addEventListener('resize', medir)
-
-    let quadro = 0
-    let ativo = false
+    let cx2 = 0 // centro vertical da origem
+    let cx3 = 0 // centro vertical do destino
+    let topoOrigem = 0
+    let trajetos = []
     let ultimo = window.scrollY
     let velocidade = 0
     let agitacao = 0
+    let visiveis = null
 
-    function passo(agora) {
-      const y = window.scrollY
-      velocidade += (y - ultimo - velocidade) * 0.06
-      velocidade *= 0.96
-      ultimo = y
-      const v = Math.max(-40, Math.min(40, velocidade)) * forca
-      // agitação sobe quando rola e assenta devagar: a dança ganha força depois do scroll
-      agitacao += (Math.min(1, Math.abs(velocidade) / 25) - agitacao) * 0.03
-      const s = agora / 1000
-
-      const rc = container.getBoundingClientRect()
-      const r2 = s2.getBoundingClientRect()
-      const r3 = s3.getBoundingClientRect()
-      const meio = window.innerHeight / 2
-      const c2 = r2.top + r2.height / 2
-      const c3 = r3.top + r3.height / 2
-      // 0 com a seção 2 no centro da tela, 1 com a seção 3 no centro
-      const bruto = (meio - c2) / (c3 - c2)
-      const t = suaviza(Math.min(1, Math.max(0, bruto)))
-      const antes = Math.max(-1.2, Math.min(0, bruto)) * forca
-      const depois = Math.min(1.2, Math.max(0, bruto - 1)) * forca
-      const aparecer = r2.top < window.innerHeight * 0.8
-
-      els.forEach((el, i) => {
-        const f = folhas[i]
-        const [pa, pb] = pos(f)
-        const ax = r2.left - rc.left + pa.x * r2.width
-        const ay = r2.top - rc.top + pa.y * r2.height
-        const bx = r3.left - rc.left + pb.x * r3.width
-        const by = r3.top - rc.top + pb.y * r3.height
-        const x = ax + (bx - ax) * t + Math.sin(t * Math.PI) * f.curva
-        const yy = ay + (by - ay) * t + (antes + depois) * f.sobe
-        const rot = pa.r + (pb.r - pa.r) * t + t * f.giro + (antes + depois) * f.roda + v * f.balanco * 0.4
-        const [w, h] = tamanhos[i]
-        el.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px, ${(yy - h / 2).toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`
-        el.style.opacity = aparecer ? '1' : '0'
-
-        // dança no lugar: deriva em 8, inclina e vira em 3D (rotateX/Y)
-        const r = ritmos[i]
-        const a = (1 + agitacao * 0.6) * forca
-        const p = s + r.fase
-        const dx = (Math.sin(p * r.w1) * 16 + Math.sin(p * r.w2 * 1.9) * 6) * a
-        const dy = (Math.sin(p * r.w1 * 2) * 12 + Math.cos(p * r.w3) * 10) * a
-        const rz = (Math.sin(p * r.w1 + 0.6) * 14 + Math.sin(p * r.w3 * 2.3) * 6) * a
-        const rx = (Math.sin(p * r.w2) * 32 + Math.sin(p * r.w3 * 1.7) * 10) * a
-        const ry = (Math.cos(p * r.w1 * 1.3) * 46 + Math.sin(p * r.w2 * 0.7) * 14) * a
-        danca[i].style.transform =
-          `perspective(600px) translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) ` +
-          `rotateZ(${rz.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`
-      })
-
-      if (ativo) quadro = requestAnimationFrame(passo)
-    }
-
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting && !ativo) {
-          ativo = true
-          ultimo = window.scrollY
-          quadro = requestAnimationFrame(passo)
-        } else if (!e.isIntersecting) {
-          ativo = false
-          cancelAnimationFrame(quadro)
-        }
+    return ligarAnimacao(container, {
+      margem: '200px',
+      continua: true, // dança mesmo com a página parada
+      medir: () => {
+        tamanhos = els.map((el) => [el.offsetWidth, el.offsetHeight])
+        const rc = container.getBoundingClientRect()
+        const r2 = s2.getBoundingClientRect()
+        const r3 = s3.getBoundingClientRect()
+        topoOrigem = r2.top - rc.top
+        cx2 = topoOrigem + r2.height / 2
+        cx3 = r3.top - rc.top + r3.height / 2
+        trajetos = folhas.map((f) => {
+          const [pa, pb] = pos(f)
+          return {
+            pa,
+            pb,
+            ax: r2.left - rc.left + pa.x * r2.width,
+            ay: topoOrigem + pa.y * r2.height,
+            bx: r3.left - rc.left + pb.x * r3.width,
+            by: r3.top - rc.top + pb.y * r3.height,
+          }
+        })
       },
-      { rootMargin: '200px' },
-    )
-    io.observe(container)
-    return () => {
-      ativo = false
-      cancelAnimationFrame(quadro)
-      io.disconnect()
-      window.removeEventListener('resize', medir)
-    }
+      passo: (sec, { y, vh, agora }) => {
+        // saltos grandes (voltar à seção, link do menu) não contam como velocidade
+        const delta = limita(y - ultimo, -200, 200)
+        ultimo = y
+        velocidade = (velocidade + (delta - velocidade) * 0.06) * 0.96
+        const v = limita(velocidade, -40, 40) * forca
+        // agitação sobe quando rola e assenta devagar: a dança ganha força depois do scroll
+        agitacao += (Math.min(1, Math.abs(velocidade) / 25) - agitacao) * 0.03
+        const s = agora / 1000
+
+        const base = sec.topo - y
+        // 0 com a seção de origem no centro da tela, 1 com a de destino no centro
+        const bruto = (vh / 2 - (base + cx2)) / (cx3 - cx2)
+        const t = suaviza(limita(bruto, 0, 1))
+        const antes = limita(bruto, -1.2, 0) * forca
+        const depois = limita(bruto - 1, 0, 1.2) * forca
+        const aparecer = base + topoOrigem < vh * 0.8
+        if (aparecer !== visiveis) {
+          visiveis = aparecer
+          els.forEach((el) => (el.style.opacity = aparecer ? '1' : '0'))
+        }
+
+        els.forEach((el, i) => {
+          const [w, h] = tamanhos[i]
+          if (!w) return // folha escondida neste tamanho de tela
+          const f = folhas[i]
+          const { pa, pb, ax, ay, bx, by } = trajetos[i]
+          const x = ax + (bx - ax) * t + Math.sin(t * Math.PI) * f.curva
+          const yy = ay + (by - ay) * t + (antes + depois) * f.sobe
+          const rot = pa.r + (pb.r - pa.r) * t + t * f.giro + (antes + depois) * f.roda + v * f.balanco * 0.4
+          el.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px, ${(yy - h / 2).toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`
+
+          // dança no lugar: deriva em 8, inclina e vira em 3D (rotateX/Y)
+          const r = ritmos[i]
+          const a = (1 + agitacao * 0.6) * forca
+          const p = s + r.fase
+          const dx = (Math.sin(p * r.w1) * 16 + Math.sin(p * r.w2 * 1.9) * 6) * a
+          const dy = (Math.sin(p * r.w1 * 2) * 12 + Math.cos(p * r.w3) * 10) * a
+          const rz = (Math.sin(p * r.w1 + 0.6) * 14 + Math.sin(p * r.w3 * 2.3) * 6) * a
+          const rx = (Math.sin(p * r.w2) * 32 + Math.sin(p * r.w3 * 1.7) * 10) * a
+          const ry = (Math.cos(p * r.w1 * 1.3) * 46 + Math.sin(p * r.w2 * 0.7) * 14) * a
+          danca[i].style.transform =
+            `perspective(600px) translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) ` +
+            `rotateZ(${rz.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`
+        })
+      },
+    })
   }, [])
 
   return (

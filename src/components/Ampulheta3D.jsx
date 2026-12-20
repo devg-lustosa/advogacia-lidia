@@ -139,8 +139,14 @@ export default function Ampulheta3D({ className = '' }) {
     // Com "reduzir movimento" ligado no sistema, tudo continua, só que mais devagar e suave
     const forca = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.7 : 1
 
+    // Celular e tablet: menos pontos desenhados e areia refeita menos vezes. Em tela de celular
+    // a diferença não aparece, e sobra folga para a rolagem.
+    const toque = window.matchMedia('(hover: none)').matches
+    const areiaPorSegundo = toque ? 20 : 30
+    const lados = toque ? 32 : 48
+
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, toque ? 1.5 : 2))
     renderer.setClearColor(0x000000, 0)
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -244,7 +250,7 @@ export default function Ampulheta3D({ className = '' }) {
       if (assentar !== null) {
         const forma = misturar(areiaCimaVirada(MONTE_MAX), areiaCimaEscorrendo(1.0), suave(assentar))
         areiaCima.visible = true
-        areiaCima.geometry = new THREE.LatheGeometry(perfilAreiaCima(forma), 48)
+        areiaCima.geometry = new THREE.LatheGeometry(perfilAreiaCima(forma), lados)
         areiaBaixo.visible = false
         areiaBaixo.geometry = new THREE.BufferGeometry()
         filete.visible = false
@@ -252,9 +258,9 @@ export default function Ampulheta3D({ className = '' }) {
       }
 
       areiaCima.visible = p < 0.985
-      areiaCima.geometry = new THREE.LatheGeometry(perfilAreiaCima(areiaCimaEscorrendo(Math.max(nivel, 0.06))), 48)
+      areiaCima.geometry = new THREE.LatheGeometry(perfilAreiaCima(areiaCimaEscorrendo(Math.max(nivel, 0.06))), lados)
       areiaBaixo.visible = true
-      areiaBaixo.geometry = new THREE.LatheGeometry(perfilAreiaBaixo(monte), 48)
+      areiaBaixo.geometry = new THREE.LatheGeometry(perfilAreiaBaixo(monte), lados)
       const topoMonte = -ALTURA_VIDRO + 0.04 + monte
       const comprimento = Math.max(0.001, 0.02 - topoMonte)
       filete.scale.y = comprimento
@@ -283,6 +289,7 @@ export default function Ampulheta3D({ className = '' }) {
     const alvo = { x: 0, y: 0 }
     const atual = { x: 0, y: 0 }
     function mover(e) {
+      if (e.pointerType !== 'mouse') return // o dedo rolando a página não inclina a ampulheta
       const r = box.getBoundingClientRect()
       alvo.x = ((e.clientX - r.left) / r.width - 0.5) * 2
       alvo.y = ((e.clientY - r.top) / r.height - 0.5) * 2
@@ -305,7 +312,7 @@ export default function Ampulheta3D({ className = '' }) {
     let impulso = 0
     let inclinacaoScroll = 0
     // Desempenho (iPhone com tela de 120 Hz):
-    // - a areia só é refeita quando muda de "degrau" (~30 vezes por segundo). Antes eram duas
+    // - a areia só é refeita quando muda de "degrau" (~30 vezes por segundo, 20 no celular). Antes eram duas
     //   geometrias novas por quadro, e o lixo de memória causava pequenos trancos na página;
     // - o desenho na tela fica limitado a ~60 quadros por segundo.
     let chaveAreia = ''
@@ -349,13 +356,13 @@ export default function Ampulheta3D({ className = '' }) {
       // pausa e virada: a areia não muda de forma (só gira junto com o vidro)
       if (fase === 'assentando') {
         const a = Math.min(tempoFase / DURACAO_ASSENTAR, 1)
-        const chave = `a${Math.round(a * 30)}`
+        const chave = `a${Math.round(a * areiaPorSegundo)}`
         if (chave !== chaveAreia) {
           chaveAreia = chave
           areiaEm(0, a)
         }
       } else if (fase === 'escorrendo') {
-        const chave = `e${Math.round(progresso * DURACAO_AREIA * 30)}`
+        const chave = `e${Math.round(progresso * DURACAO_AREIA * areiaPorSegundo)}`
         if (chave !== chaveAreia) {
           chaveAreia = chave
           areiaEm(progresso)
@@ -385,6 +392,11 @@ export default function Ampulheta3D({ className = '' }) {
       }
       if (visivel) quadro = requestAnimationFrame(desenhar)
     }
+
+    // Primeiro desenho já aqui, fora da tela: prepara a placa de vídeo agora, e não com a
+    // pessoa rolando para dentro da seção
+    areiaEm(0)
+    renderer.render(scene, camera)
 
     const io = new IntersectionObserver(
       ([entrada]) => {

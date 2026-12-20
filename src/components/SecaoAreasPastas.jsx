@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { areas } from './SecaoAreas.jsx'
+import { ligarAnimacao, limita, suaviza } from '../animacao.js'
 
 // Versão "pastas de arquivo" da seção de áreas. A seção fica presa na tela e,
 // a cada trecho de scroll, a pasta da próxima área sobe e cobre a anterior, que recua
@@ -11,8 +12,6 @@ const PASSO = 80 // vh de rolagem por pasta
 const TOPO = 16 * (n - 1) + 40 // espaço acima da pasta atual para as abas das anteriores
 const ESPERA = 30 // distância entre as abas das pastas que ainda vão subir
 
-const limita = (v, a, b) => Math.min(b, Math.max(a, v))
-const suaviza = (t) => t * t * (3 - 2 * t)
 const doisDigitos = (v) => String(v).padStart(2, '0')
 
 export default function SecaoAreasPastas() {
@@ -25,80 +24,53 @@ export default function SecaoAreasPastas() {
   const barraRef = useRef(null)
 
   useEffect(() => {
-    const secao = secaoRef.current
-    const pilha = pilhaRef.current
     let altura = 0
-    const medir = () => {
-      altura = pilha.clientHeight
-    }
-    medir()
-    window.addEventListener('resize', medir)
-
-    let quadro = 0
-    let ativo = false
     let ultimoAtual = -1
-    // página parada (mesma rolagem e mesmo tamanho de tela): nada a recalcular neste quadro
-    let ultY = NaN
-    let ultTela = ''
+    let ultimos = []
 
-    function passo() {
-      const y = window.scrollY
-      const tela = `${window.innerHeight}x${window.innerWidth}`
-      if (y === ultY && tela === ultTela) {
-        if (ativo) quadro = requestAnimationFrame(passo)
-        return
-      }
-      ultY = y
-      ultTela = tela
-      const r = secao.getBoundingClientRect()
-      const total = r.height - window.innerHeight
-      const bruto = limita(-r.top / total, 0, 1) * (n - 1)
-      // cada pasta descansa um pouco no lugar antes da próxima começar a subir
-      const base = Math.floor(bruto)
-      const p = Math.min(n - 1, base + suaviza(limita((bruto - base - 0.15) / 0.7, 0, 1)))
-      const espia = altura - TOPO - 96 // posição da próxima pasta, só com a aba aparecendo
+    return ligarAnimacao(secaoRef.current, {
+      medir: () => {
+        altura = pilhaRef.current.clientHeight
+        ultimos = []
+      },
+      passo: (a, { y: rolagem, vh }) => {
+        const total = a.altura - vh
+        const bruto = limita((rolagem - a.topo) / total, 0, 1) * (n - 1)
+        // cada pasta descansa um pouco no lugar antes da próxima começar a subir
+        const base = Math.floor(bruto)
+        const p = Math.min(n - 1, base + suaviza(limita((bruto - base - 0.15) / 0.7, 0, 1)))
+        if (p === ultimos.p) return // pastas descansando: nada mudou
+        ultimos.p = p
+        const espia = altura - TOPO - 96 // posição da próxima pasta, só com a aba aparecendo
 
-      pastasRef.current.forEach((el, i) => {
-        const d = i - p
-        let y
-        if (d <= 0) y = d * 16 // já vista: recua pra cima, deixa a aba
-        else if (d <= 1) y = d * espia // subindo
-        else y = espia + (d - 1) * ESPERA // esperando na fila
-        el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`
-        sombrasRef.current[i].style.opacity = d < 0 ? Math.min(0.7, -d * 0.35).toFixed(3) : '0'
-        const c = conteudosRef.current[i]
-        c.style.opacity = limita(1 - Math.abs(d) * 1.6, 0, 1).toFixed(3)
-        c.style.transform = `translate3d(0, ${(limita(d, 0, 1) * 40).toFixed(1)}px, 0)`
-      })
+        pastasRef.current.forEach((el, i) => {
+          const d = i - p
+          let y
+          if (d <= 0) y = d * 16 // já vista: recua pra cima, deixa a aba
+          else if (d <= 1) y = d * espia // subindo
+          else y = espia + (d - 1) * ESPERA // esperando na fila
+          el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`
+          // conteúdo e sombra só mudam nas pastas vizinhas da atual; nas outras não mexe
+          const sombra = d < 0 ? Math.min(0.7, -d * 0.35).toFixed(3) : '0'
+          const brilho = limita(1 - Math.abs(d) * 1.6, 0, 1).toFixed(3)
+          const desce = (limita(d, 0, 1) * 40).toFixed(1)
+          const chave = `${sombra} ${brilho} ${desce}`
+          if (chave === ultimos[i]) return
+          ultimos[i] = chave
+          sombrasRef.current[i].style.opacity = sombra
+          const c = conteudosRef.current[i]
+          c.style.opacity = brilho
+          c.style.transform = `translate3d(0, ${desce}px, 0)`
+        })
 
-      const atual = Math.round(p)
-      if (atual !== ultimoAtual) {
-        ultimoAtual = atual
-        contadorRef.current.textContent = `${doisDigitos(atual + 1)} / ${doisDigitos(n)}`
-      }
-      barraRef.current.style.transform = `scaleX(${((p + 1) / n).toFixed(4)})`
-
-      if (ativo) quadro = requestAnimationFrame(passo)
-    }
-
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !ativo) {
-        ativo = true
-        quadro = requestAnimationFrame(passo)
-      } else if (!e.isIntersecting) {
-        ativo = false
-        cancelAnimationFrame(quadro)
-      }
+        const atual = Math.round(p)
+        if (atual !== ultimoAtual) {
+          ultimoAtual = atual
+          contadorRef.current.textContent = `${doisDigitos(atual + 1)} / ${doisDigitos(n)}`
+        }
+        barraRef.current.style.transform = `scaleX(${((p + 1) / n).toFixed(4)})`
+      },
     })
-    io.observe(secao)
-    passo()
-
-    return () => {
-      ativo = false
-      cancelAnimationFrame(quadro)
-      io.disconnect()
-      window.removeEventListener('resize', medir)
-    }
   }, [])
 
   return (
@@ -191,7 +163,7 @@ export default function SecaoAreasPastas() {
                 <div
                   ref={(el) => (sombrasRef.current[i] = el)}
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-[14px] bg-black opacity-0"
+                  className="pointer-events-none absolute inset-0 rounded-[14px] bg-black opacity-0 will-change-[opacity]"
                 />
               </article>
             ))}
