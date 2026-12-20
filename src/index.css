@@ -619,6 +619,44 @@
   transition: grid-template-rows 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 0.5s;
 }
 
+/* ---------- Aviso de privacidade (privacidade.html) ---------- */
+.aviso {
+  @apply max-w-[46rem] text-[16px] leading-[1.75] text-paper/75;
+}
+.aviso h1 {
+  @apply mt-4 font-serif text-[2.4rem] font-medium leading-[1.08] text-paper sm:text-[3.2rem];
+}
+.aviso h2 {
+  @apply mt-12 font-serif text-[1.6rem] font-medium leading-tight text-gold-light sm:text-[1.85rem];
+}
+.aviso p,
+.aviso ul {
+  @apply mt-4;
+}
+.aviso ul {
+  @apply grid gap-2.5 pl-5;
+  list-style: none;
+}
+.aviso li {
+  @apply relative;
+}
+.aviso li::before {
+  content: '';
+  @apply absolute -left-5 top-[0.72em] h-1.5 w-1.5 rotate-45 bg-gold/70;
+}
+.aviso strong {
+  @apply font-semibold text-paper;
+}
+.aviso-kicker {
+  @apply font-sans text-[12px] font-semibold uppercase tracking-[0.28em] text-gold;
+}
+.aviso-data {
+  @apply text-[14px] text-paper/50;
+}
+.aviso-voltar {
+  @apply mt-14;
+}
+
 /* ---------- Rodapé ---------- */
 .rodape-titulo {
   @apply font-sans text-[11px] font-semibold uppercase tracking-[0.26em] text-gold;

@@ -27,7 +27,7 @@ export default function Rodape() {
         className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[70%] bg-[radial-gradient(60%_80%_at_50%_100%,rgba(201,163,91,0.12),transparent_70%)]"
       />
       <img
-        src={img('temis-logo.png')}
+        src={img('temis-logo.svg')}
         alt=""
         aria-hidden="true"
         width="156"
@@ -74,7 +74,7 @@ export default function Rodape() {
         {/* Marca */}
         <div className="revelar-item" style={d(350)}>
           <div className="flex items-center gap-3">
-            <img src={img('temis-logo.png')} alt="" width="156" height="205" loading="lazy" className="h-12 w-auto" />
+            <img src={img('temis-logo.svg')} alt="" width="156" height="205" loading="lazy" className="h-12 w-auto" />
             <div>
               <p className="font-serif text-[1.35rem] leading-tight text-paper">Dra. Lídia Sousa Pires</p>
               <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.24em] text-gold/80">{contato.oab}</p>
@@ -162,7 +162,10 @@ export default function Rodape() {
       <div className="border-t border-gold/10">
         <div className="wrap py-7 text-[12.5px] text-paper/45">
           <p className="leading-relaxed sm:text-center">
-            © {ano} Dra. Lídia Sousa Pires · {contato.oab}
+            © {ano} Dra. Lídia Sousa Pires · {contato.oab} ·{' '}
+            <a href="privacidade.html" className="link-soft whitespace-nowrap text-paper/60">
+              Aviso de privacidade
+            </a>
             <span className="block text-paper/35">
               Conteúdo informativo, conforme o Código de Ética da OAB e o Provimento 205/2021. Fotos de apoio: Pexels.
             </span>

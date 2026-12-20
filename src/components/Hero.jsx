@@ -43,9 +43,11 @@ export default function Hero() {
       <div className="wrap flex min-h-[100svh] flex-col justify-end pb-10 pt-[34svh] sm:pt-[48svh] lg:justify-center lg:py-28">
         <div className="max-w-[35rem] lg:max-w-[40rem]">
           <div className="enter flex items-center gap-4" style={atraso(100)}>
-            {/* Têmis do cartão de visita da cliente (recortada da prévia do .cdr; trocar por PNG/SVG em alta quando houver) */}
+            {/* Têmis do cartão de visita da cliente, vetorizada a partir do recorte da prévia do .cdr
+                (o .cdr é do CorelDRAW 2020+, sem leitor fora do Corel). Se a designer exportar o
+                original em SVG, trocar por ele mantendo o nome novo de arquivo. */}
             <img
-              src={img('temis-logo.png')}
+              src={img('temis-logo.svg')}
               alt=""
               width="156"
               height="205"

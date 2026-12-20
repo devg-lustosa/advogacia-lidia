@@ -95,7 +95,7 @@ export default function Cabecalho() {
           onClick={(e) => navegar(e, 'inicio')}
           className="cabecalho-marca group flex items-center gap-3 rounded-sm outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-light"
         >
-          <img src={img('temis-logo.png')} alt="" width="156" height="205" className="h-10 w-auto lg:h-11" />
+          <img src={img('temis-logo.svg')} alt="" width="156" height="205" className="h-10 w-auto lg:h-11" />
           <span className="whitespace-nowrap font-sans text-[12px] font-semibold uppercase leading-tight tracking-[0.2em] text-gold-light">
             Dra. Lídia Sousa
             <span className="block text-[10px] font-medium tracking-[0.26em] text-paper/55">{contato.oab}</span>
