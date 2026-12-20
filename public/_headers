@@ -1,0 +1,6 @@
+# Cache na Cloudflare Pages (na Vercel as mesmas regras estão em vercel.json).
+# /assets tem nome novo a cada versão; /img não: para trocar uma imagem, usar outro nome.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/img/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
