@@ -143,8 +143,8 @@ export default function Rodape() {
               className="rodape-mapa-link"
             >
               <span className="rodape-mapa-selo">
-                <IconeLocal className="h-4 w-4" />
-                Abrir no Google Maps
+                <IconeLocal className="h-3.5 w-3.5" />
+                Abrir no Maps
               </span>
             </a>
           </div>

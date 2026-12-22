@@ -693,16 +693,18 @@
 .rodape-mapa:hover iframe {
   filter: grayscale(0.6) invert(0.9) contrast(1) brightness(1);
 }
+/* O selo fica embaixo, mas afastado da esquerda: o canto de baixo à esquerda é da miniatura
+   de satélite do Google, que a cliente quer visível (pedido de 2026-12-22) */
 .rodape-mapa-link {
-  @apply absolute inset-0 flex items-end justify-start p-4 outline-none;
+  @apply absolute inset-0 flex items-end justify-start p-4 pl-14 outline-none;
 }
 .rodape-mapa-link:focus-visible {
   box-shadow: inset 0 0 0 2px rgba(236, 211, 155, 0.8);
   border-radius: 18px;
 }
 .rodape-mapa-selo {
-  @apply inline-flex items-center gap-2 rounded-full border border-gold/60 bg-ink/85 px-4 py-2.5 font-sans text-[11px] font-semibold uppercase
-    tracking-[0.18em] text-gold-light backdrop-blur-sm transition-all duration-300;
+  @apply inline-flex items-center gap-1.5 rounded-full border border-gold/60 bg-ink/85 px-3 py-1.5 font-sans text-[10px] font-semibold uppercase
+    tracking-[0.16em] text-gold-light backdrop-blur-sm transition-all duration-300;
 }
 @media (hover: hover) {
   .rodape-mapa-selo {
